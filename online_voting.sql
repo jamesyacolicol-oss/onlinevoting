@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 17, 2026 at 11:46 AM
+-- Generation Time: Aug 18, 2026 at 01:20 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -68,35 +68,36 @@ CREATE TABLE `candidates` (
 --
 
 INSERT INTO `candidates` (`candidate_id`, `election_id`, `position_id`, `student_id`, `candidate_name`, `party_list`, `status`, `created_at`, `updated_at`) VALUES
-(15, 1, 1, 'UNKNOWN', 'Edrian Panteras', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(16, 1, 2, 'UNKNOWN', 'Althea Almedilla', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(17, 1, 3, 'UNKNOWN', 'Frances Ver Gaviola', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(18, 1, 4, 'UNKNOWN', 'Mae Garzota', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(19, 1, 5, 'UNKNOWN', 'Lyle Denver Ojeda', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(20, 1, 6, 'UNKNOWN', 'Roxann Lee Cahulogan', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(21, 1, 7, 'UNKNOWN', 'Hannah Jane Son', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(22, 1, 8, 'UNKNOWN', 'CJ A Cañedo', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(23, 1, 8, 'UNKNOWN', 'JARHEDS DEPABELADERO', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(24, 1, 9, 'UNKNOWN', 'Vanessa Jane Soreta', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(25, 1, 13, 'UNKNOWN', 'Renabelle Olazo', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(26, 1, 12, 'UNKNOWN', 'John Stephen Reas', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(27, 1, 11, 'UNKNOWN', 'Trisha Ruales', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(28, 1, 10, 'UNKNOWN', 'Jerald Carnalan', 'CONNECT PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(29, 2, 1, 'UNKNOWN', 'Christian Dave V. Ceda', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(30, 2, 2, 'UNKNOWN', 'Erwina C. Tisbe', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(31, 2, 3, 'UNKNOWN', 'Cyron Dagami', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(32, 2, 4, 'UNKNOWN', 'Sophia Corsiga', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(33, 2, 5, 'UNKNOWN', 'Vryx Lumaas', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(34, 2, 6, 'UNKNOWN', 'Analie Ababat', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(35, 2, 7, 'UNKNOWN', 'Ashley Laher', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(36, 2, 8, 'UNKNOWN', 'Andrae Jomoc Oliver Loprez', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(37, 2, 9, 'UNKNOWN', 'Shane Andrade', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(38, 2, 13, 'UNKNOWN', 'Ronnel Mitra', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(39, 2, 12, 'UNKNOWN', 'Jessica Mina', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(40, 2, 11, 'UNKNOWN', 'El Cielo Yvonne Macapanas', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(41, 2, 10, 'UNKNOWN', 'Mark Errol Salvacion Talacay', 'BYTE PARTYLIST', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(42, 3, 8, 'UNKNOWN', 'Aligado', 'INDEPENDENT', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(43, 3, 10, 'UNKNOWN', 'Ruby Ramos', 'INDEPENDENT', 'approved', '2026-08-17 08:06:34', '2026-08-17 08:06:34');
+(15, 1, 1, '1', 'Christian Dave V. Ceda', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(16, 1, 2, '2', 'Erwina C. Tisbe', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(17, 1, 3, '3', 'Cyron Dagami', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(18, 1, 4, '4', 'Sophia Corsiga', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(19, 1, 5, '5', 'Vryx Lumaas', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(20, 1, 6, '6', 'Analie Ababat', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(21, 1, 7, '7', 'Ashley Laher', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(22, 1, 8, '8', 'Andrae Jomoc', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(23, 1, 8, '9', 'Oliver Loprez', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(24, 1, 9, '10', 'Shane Andrade', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(25, 1, 10, '11', 'Ronnel Mitra', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(26, 1, 11, '12', 'Jessica Mina', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(27, 1, 12, '13', 'El Cielo Yvonne Macapanas', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(28, 1, 13, '14', 'Mark Errol Salvacion Talacay', 'BYTE', 'active', '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(29, 1, 1, '15', 'Edrian Panteras', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(30, 1, 2, '16', 'Althea Almedilla', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(31, 1, 3, '17', 'Frances Ver Gaviola', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(32, 1, 4, '18', 'Mae Garzota', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(33, 1, 5, '19', 'Lyle Denver Ojeda', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(34, 1, 6, '20', 'Roxann Lee Cahulogan', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(35, 1, 7, '21', 'Hannah Jane Son', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(36, 1, 8, '22', 'CJ A CAÑEDO', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(37, 1, 8, '23', 'JARHEDS DEPABELADERO', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(38, 1, 9, '24', 'Vanessa Jane Soreta', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(39, 1, 10, '25', 'Renabelle Olazo', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(40, 1, 11, '26', 'John Stephen Reas', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(41, 1, 12, '27', 'Trisha Ruales', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(42, 1, 13, '28', 'Jerald Carnalan', 'CONNECT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(43, 1, 8, '29', 'John Harry Aligado', 'INDEPENDENT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33'),
+(44, 1, 13, '30', 'Ruby Ramos', 'INDEPENDENT', 'active', '2026-08-17 11:09:33', '2026-08-17 11:09:33');
 
 -- --------------------------------------------------------
 
@@ -120,9 +121,7 @@ CREATE TABLE `elections` (
 --
 
 INSERT INTO `elections` (`election_id`, `election_name`, `school_year`, `status`, `start_at`, `end_at`, `created_at`, `updated_at`) VALUES
-(1, 'CONNECT PARTYLIST ELECTION', '', 'upcoming', '2026-08-17 17:22:00', '2026-08-17 19:22:00', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(2, 'BYTE PARTYLIST ELECTION', '', 'upcoming', '2026-08-17 17:22:00', '2026-08-17 19:22:00', '2026-08-17 08:06:34', '2026-08-17 08:06:34'),
-(3, 'INDEPENDENT ELECTION', '', 'upcoming', '2026-08-17 17:22:00', '2026-08-17 19:22:00', '2026-08-17 08:06:34', '2026-08-17 08:06:34');
+(1, 'Election for 2026-2027', '2026-2027', 'closed', NULL, NULL, '2026-08-17 11:09:32', '2026-08-17 11:09:32');
 
 -- --------------------------------------------------------
 
@@ -238,19 +237,19 @@ CREATE TABLE `positions` (
 --
 
 INSERT INTO `positions` (`position_id`, `position_name`, `max_votes`, `position_order`, `created_at`, `updated_at`) VALUES
-(1, 'President', 1, 1, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(2, 'Vice President-Internal', 1, 2, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(3, 'Vice President-External', 1, 3, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(4, 'Secretary', 1, 4, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(5, 'Treasurer', 1, 5, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(6, 'Auditor', 1, 6, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(7, 'Public Relation Officer (PRO)', 1, 7, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(8, 'Peace Officer', 2, 8, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(9, 'Business Manager', 1, 9, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(10, '1st Year Representative', 1, 10, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(11, '2nd Year Representative', 1, 11, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(12, '3rd Year Representative', 1, 12, '2026-08-12 18:08:56', '2026-08-12 18:08:56'),
-(13, '4th Year Representative', 1, 13, '2026-08-12 18:08:56', '2026-08-12 18:08:56');
+(1, 'President', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(2, 'V-Pres Internal', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(3, 'V-Pres External', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(4, 'Secretary', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(5, 'Treasurer', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(6, 'Auditor', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(7, 'PRO', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(8, 'Peace Officer', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(9, 'Business Manager', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(10, '4th Year Representative', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(11, '3rd Year Representative', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(12, '2nd Year Representative', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32'),
+(13, '1st Year Representative', 1, 0, '2026-08-17 11:09:32', '2026-08-17 11:09:32');
 
 -- --------------------------------------------------------
 
@@ -272,11 +271,9 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('31HwD55Q26H722hREvleEaMcYdyAYdpInhvpsktB', NULL, '10.0.1.131', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoicEhFWVJoZHRqeFdoV2FVUGJPZFpwNnJmZ2U0QThTdGRlNUVuZEhXRCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMC4wLjEuMTMxOjgwMDAvdm90ZXIvdm90aW5nIjtzOjU6InJvdXRlIjtzOjEyOiJ2b3Rlci52b3RpbmciO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjc6InVzZXJfaWQiO2k6MztzOjEwOiJzdHVkZW50X2lkIjtzOjEyOiIyMDE4LTAxLTgzMzYiO3M6MTA6ImZpcnN0X25hbWUiO3M6MDoiIjtzOjk6Imxhc3RfbmFtZSI7czowOiIiO3M6NDoicm9sZSI7czo1OiJ2b3RlciI7fQ==', 1786667868),
-('e0utMAlpXQK13fqprN2TnnnrZQNdbgYCOpukIIlM', NULL, '10.0.1.131', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoiMFFFenJEWjRYeU1Ub1g5SjJVeG5uTkJTM1laVmFCRmpYdThyb2ZxRyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjg6Imh0dHA6Ly8xMC4wLjEuMTMxOjgwMDAvbG9naW4iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjc6InVzZXJfaWQiO2k6MTtzOjEwOiJzdHVkZW50X2lkIjtzOjU6ImFkbWluIjtzOjEwOiJmaXJzdF9uYW1lIjtzOjY6IlN5c3RlbSI7czo5OiJsYXN0X25hbWUiO3M6MTM6IkFkbWluaXN0cmF0b3IiO3M6NDoicm9sZSI7czo1OiJhZG1pbiI7fQ==', 1786668891),
-('mgEq2yLOdPRzZcavDrqe6wZPrf1wkwIgxdhJzJ6M', NULL, '10.0.1.131', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoiTGJoUTRzUU0xUThmaGdOTEFQT21jbG5ZU3RFWUxobEhyOFhpbHJjUyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMC4wLjEuMTMxOjgwMDAvdm90ZXIvdm90aW5nIjtzOjU6InJvdXRlIjtzOjEyOiJ2b3Rlci52b3RpbmciO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjc6InVzZXJfaWQiO2k6MztzOjEwOiJzdHVkZW50X2lkIjtzOjEyOiIyMDE4LTAxLTgzMzYiO3M6MTA6ImZpcnN0X25hbWUiO3M6MDoiIjtzOjk6Imxhc3RfbmFtZSI7czowOiIiO3M6NDoicm9sZSI7czo1OiJ2b3RlciI7fQ==', 1786668541),
-('vwN60L1LLUJT6qkn4AibSrTjR0xofA7vrLmpAypz', NULL, '192.168.1.24', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoiQjR5aWdzU2NzNzVlT1hKWFdQVmhKQkN5Vms4OFpYMUo1cXU0cWJTRiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mzg6Imh0dHA6Ly8xOTIuMTY4LjEuMjQ6ODAwMC9hZG1pbi9yZXN1bHRzIjtzOjU6InJvdXRlIjtzOjEzOiJhZG1pbi5yZXN1bHRzIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo3OiJ1c2VyX2lkIjtpOjE7czoxMDoic3R1ZGVudF9pZCI7czo1OiJhZG1pbiI7czoxMDoiZmlyc3RfbmFtZSI7czo2OiJTeXN0ZW0iO3M6OToibGFzdF9uYW1lIjtzOjEzOiJBZG1pbmlzdHJhdG9yIjtzOjQ6InJvbGUiO3M6NToiYWRtaW4iO30=', 1786662735),
-('xtHpoPRu76rkPyOOhSHX0tGDiC00re22sGAUryRy', NULL, '10.0.1.131', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoicm9FbFRHc1pCck9LdGlRNVRZYlVPWEZhOHRkZmJLN0lpYTVuRGtrQyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjg6Imh0dHA6Ly8xMC4wLjEuMTMxOjgwMDAvbG9naW4iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjc6InVzZXJfaWQiO2k6MTtzOjEwOiJzdHVkZW50X2lkIjtzOjU6ImFkbWluIjtzOjEwOiJmaXJzdF9uYW1lIjtzOjY6IlN5c3RlbSI7czo5OiJsYXN0X25hbWUiO3M6MTM6IkFkbWluaXN0cmF0b3IiO3M6NDoicm9sZSI7czo1OiJhZG1pbiI7fQ==', 1786668489);
+('aghl8SvIWktywQuXlKSr4cJsWUZFRMtwUMNaJyzH', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiTW1OeDIxN3lybTdldTlXWkVuYlVrcTRaV3BndTdxZllaNkxlTWdLRyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1786964417),
+('sexhkw0hTeQyKNOwRceKAw2CyUcnBO3GWTsLVp8r', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.132.0 Chrome/148.0.7778.280 Electron/42.7.1 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiNUlqN2g2T3JuMDFVQW4zd2JyTmtqV1V0V3A5TGVJSnltWmppYmpLOSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1786962758),
+('TrV1kNmB2q17q9iedSlqmECXucimjDWT8z4tHxIJ', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'YToxMDp7czo2OiJfdG9rZW4iO3M6NDA6IkZxOE54cTZVNkw3NEI1allVb1JFN2NCQnhCT090aXI2d3A0QmZlbnciO3M6NzoidXNlcl9pZCI7aToxO3M6NDoicm9sZSI7czo1OiJhZG1pbiI7czoxMDoic3R1ZGVudF9pZCI7czo1OiJhZG1pbiI7czoxMDoiZmlyc3RfbmFtZSI7czo2OiJTeXN0ZW0iO3M6OToibGFzdF9uYW1lIjtzOjEzOiJBZG1pbmlzdHJhdG9yIjtzOjQ6Im5hbWUiO3M6MjA6IlN5c3RlbSBBZG1pbmlzdHJhdG9yIjtzOjEwOiJsb2dpbl9jb2RlIjtzOjEzOiJBRE1JTjI5MjUyNjQ3IjtzOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjk6Il9wcmV2aW91cyI7YToyOntzOjM6InVybCI7czozNDoiaHR0cDovLzEyNy4wLjAuMTo4MDAwL2FkbWluL3ZvdGVycyI7czo1OiJyb3V0ZSI7czoxODoiYWRtaW4udm90ZXJzLmluZGV4Ijt9fQ==', 1786965181);
 
 -- --------------------------------------------------------
 
@@ -297,7 +294,7 @@ CREATE TABLE `settings` (
 --
 
 INSERT INTO `settings` (`setting_id`, `setting_name`, `setting_value`, `created_at`, `updated_at`) VALUES
-(1, 'active_election', '0', '2026-08-13 02:37:58', '2026-08-14 07:11:27'),
+(1, 'active_election', '0', '2026-08-13 02:37:58', '2026-08-17 10:36:53'),
 (2, 'voting_control_status', 'active', '2026-08-13 02:48:00', '2026-08-13 02:48:23');
 
 -- --------------------------------------------------------
@@ -330,8 +327,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `first_name`, `last_name`, `student_id`, `role`, `code`, `status`, `email`, `last_login`, `department`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
-(1, 'System Administrator', 'System', 'Administrator', 'admin', 'admin', 'admin29252647', 'active', 'admin@school.local', '2026-08-17 07:38:53', 'BSIT', NULL, '$2y$12$VuHRAusJEzxEiQPUJNE3hOWN0shwHf0dlKc8mcqUBhuyvuG7MYSnW', 'NfZS3yVjn1MCZrW9Jx7SiX986wbGnEFLkJSRSuPNNM9oVGvuc1PIMRmooMj6', '2026-08-12 17:57:42', '2026-08-17 07:38:53'),
-(2, 'Voter - 2015-01-6486', '', '', '2015-01-6486', 'voter', NULL, 'pending', 'voter_2015016486@voter.local', '2026-08-17 09:21:41', NULL, NULL, '$2y$12$TWn4pZxctFHlRAnyd2ci5urxWDsG15s7GIMixPl5MDEQjmwbcauy6', NULL, '2026-08-13 16:42:35', '2026-08-17 09:21:41'),
+(1, 'System Administrator', 'System', 'Administrator', 'admin', 'admin', 'admin29252647', 'active', 'admin@school.local', '2026-08-17 10:36:43', 'BSIT', NULL, '$2y$12$VuHRAusJEzxEiQPUJNE3hOWN0shwHf0dlKc8mcqUBhuyvuG7MYSnW', 'NfZS3yVjn1MCZrW9Jx7SiX986wbGnEFLkJSRSuPNNM9oVGvuc1PIMRmooMj6', '2026-08-12 17:57:42', '2026-08-17 10:36:43'),
+(2, 'Voter - 2015-01-6486', '', '', '2015-01-6486', 'voter', NULL, 'voted', 'voter_2015016486@voter.local', '2026-08-17 10:37:43', NULL, NULL, '$2y$12$TWn4pZxctFHlRAnyd2ci5urxWDsG15s7GIMixPl5MDEQjmwbcauy6', NULL, '2026-08-13 16:42:35', '2026-08-17 10:37:43'),
 (3, 'Voter - 2018-01-8336', '', '', '2018-01-8336', 'voter', NULL, 'pending', 'voter_2018018336@voter.local', '2026-08-14 07:05:37', NULL, NULL, '$2y$12$5nXSJ/vgOnKL6F2cXshmNu2C/aOl16KfTPKLSeHFIi6DtlOYph3B2', NULL, '2026-08-13 16:55:42', '2026-08-14 07:05:37'),
 (4, 'Voter - 2018-01-8678', '', '', '2018-01-8678', 'voter', NULL, 'pending', 'voter_2018018678@voter.local', '2026-08-14 05:56:18', NULL, NULL, '$2y$12$jVDeSzLRQwqZLROMG93nj.E652lYWMwpQtiQ7U84AWXYl5TqNBLju', NULL, '2026-08-13 16:57:11', '2026-08-14 05:56:18');
 
@@ -821,13 +818,13 @@ ALTER TABLE `votes`
 -- AUTO_INCREMENT for table `candidates`
 --
 ALTER TABLE `candidates`
-  MODIFY `candidate_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `candidate_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `elections`
 --
 ALTER TABLE `elections`
-  MODIFY `election_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `election_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -875,7 +872,7 @@ ALTER TABLE `voters`
 -- AUTO_INCREMENT for table `votes`
 --
 ALTER TABLE `votes`
-  MODIFY `vote_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=84;
+  MODIFY `vote_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- Constraints for dumped tables

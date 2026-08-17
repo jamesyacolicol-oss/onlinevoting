@@ -29,46 +29,70 @@
 
     <style>
 
+        /* ============================================================
+           PAGE
+        ============================================================ */
+
         body.voter-voting-body {
             margin: 0;
         }
 
         .voting-page {
             align-items: center;
+            min-height: 100vh;
+            padding: 30px 15px;
+            box-sizing: border-box;
         }
 
         .voting-card {
-            max-width: 760px;
-            margin: 0;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
             border: 2px solid var(--green);
             animation: voting-card-border 3s ease-in-out infinite;
         }
 
         @keyframes voting-card-border {
-            0%, 100% {
+
+            0%,
+            100% {
                 border-color: var(--green);
-                box-shadow: 0 14px 40px rgba(0, 200, 83, .35);
+                box-shadow:
+                    0 14px 40px rgba(0, 200, 83, .30);
             }
+
             50% {
                 border-color: var(--yellow);
-                box-shadow: 0 14px 40px rgba(255, 215, 0, .38);
+                box-shadow:
+                    0 14px 40px rgba(255, 215, 0, .32);
             }
+
         }
+
+
+        /* ============================================================
+           HEADER
+        ============================================================ */
 
         .voting-title {
             text-align: center;
-            margin-bottom: 28px;
+            margin-bottom: 30px;
         }
 
         .voting-title h1 {
             margin: 0 0 6px;
-            font-size: 1.5rem;
+            font-size: 1.55rem;
         }
 
         .voting-title p {
             margin: 0;
             color: var(--gray);
         }
+
+
+        /* ============================================================
+           ANNOUNCEMENT
+        ============================================================ */
 
         .announcement {
             text-align: center;
@@ -79,13 +103,13 @@
         }
 
         .announcement.live {
-            background: rgba(0, 200, 83, .10);
-            border-color: rgba(0, 200, 83, .45);
+            background: rgba(0, 200, 83, .08);
+            border-color: rgba(0, 200, 83, .40);
         }
 
         .announcement.upcoming {
-            background: rgba(255, 215, 0, .10);
-            border-color: rgba(255, 215, 0, .45);
+            background: rgba(255, 215, 0, .08);
+            border-color: rgba(255, 215, 0, .40);
         }
 
         .announcement.ended {
@@ -96,6 +120,26 @@
         .announcement h2 {
             margin-top: 0;
         }
+
+
+        /* ============================================================
+           SCHEDULE
+        ============================================================ */
+
+        .schedule {
+            margin-top: 18px;
+            font-size: 14px;
+            color: var(--text-soft);
+        }
+
+        .schedule strong {
+            color: var(--green-light);
+        }
+
+
+        /* ============================================================
+           COUNTDOWN
+        ============================================================ */
 
         .countdown-title {
             margin-top: 25px;
@@ -130,33 +174,299 @@
             color: var(--gray);
         }
 
-        .schedule {
-            margin-top: 20px;
-            font-size: 15px;
+
+        /* ============================================================
+           ERRORS / SUCCESS
+        ============================================================ */
+
+        .error-box {
+            margin-bottom: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(255, 82, 82, .12);
+            color: #ff8a80;
+            border-left: 5px solid #ff5252;
+            text-align: left;
+        }
+
+        .success-box {
+            margin-bottom: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(0, 200, 83, .12);
+            color: var(--green-light);
+            border-left: 5px solid var(--green);
+        }
+
+
+        /* ============================================================
+           BALLOT
+        ============================================================ */
+
+        .ballot {
+            margin-top: 28px;
+            text-align: left;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | POSITION CARD
+        |--------------------------------------------------------------------------
+        |
+        | IMPORTANT:
+        |
+        | The position is now the main section.
+        |
+        | Example:
+        |
+        | PRESIDENT
+        | Select your candidate
+        | Choose 1
+        |
+        | Edrian Panteras
+        | Party List: CONNECT PARTYLIST
+        | #15
+        |
+        | Christian Dave V. Ceda
+        | Party List: BYTE PARTYLIST
+        |
+        */
+
+        .position-section {
+            margin: 0 0 22px;
+            padding: 0;
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            background: var(--surface-3);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+
+        /* ============================================================
+           POSITION HEADER
+        ============================================================ */
+
+        .position-header {
+            padding: 20px 22px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .position-name {
+            margin: 0;
+            color: var(--text-main);
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .position-name i {
+            color: var(--green-light);
+        }
+
+        .position-instruction {
+            margin: 8px 0 0;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .position-limit {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(250, 204, 21, .12);
+            border: 1px solid rgba(250, 204, 21, .30);
+            color: #facc15;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        /* ============================================================
+           CANDIDATE LIST
+        ============================================================ */
+
+        .candidate-list {
+            padding: 8px 18px 18px;
+        }
+
+
+        /* ============================================================
+           CANDIDATE OPTION
+        ============================================================ */
+
+        .candidate-option {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+
+            gap: 14px;
+
+            margin-top: 10px;
+            padding: 16px;
+
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+
+            background: var(--surface-2);
+
+            cursor: pointer;
+
+            transition:
+                background .20s ease,
+                border-color .20s ease,
+                transform .20s ease,
+                box-shadow .20s ease;
+        }
+
+        .candidate-option:hover {
+            background: rgba(34, 197, 94, .07);
+            border-color: rgba(34, 197, 94, .55);
+            transform: translateY(-1px);
+        }
+
+        .candidate-option:has(input:checked) {
+            background: rgba(0, 200, 83, .10);
+            border-color: var(--green);
+            box-shadow:
+                0 0 0 2px rgba(0, 200, 83, .10);
+        }
+
+
+        /* ============================================================
+           RADIO / CHECKBOX
+        ============================================================ */
+
+        .candidate-option input {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 auto;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+
+        /* ============================================================
+           CANDIDATE INFORMATION
+        ============================================================ */
+
+        .candidate-information {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .candidate-name {
+            display: block;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .candidate-party {
+            display: block;
+            margin-top: 5px;
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .candidate-party strong {
             color: var(--text-soft);
         }
 
-        .schedule strong {
-            color: var(--green-light);
+
+        /* ============================================================
+           CANDIDATE NUMBER
+        ============================================================ */
+
+        .candidate-number {
+            flex: 0 0 auto;
+
+            min-width: 48px;
+
+            padding: 7px 10px;
+
+            text-align: center;
+
+            border-radius: 9px;
+
+            background: rgba(255, 215, 0, .10);
+            border: 1px solid rgba(255, 215, 0, .30);
+
+            color: #facc15;
+
+            font-size: 13px;
+            font-weight: 800;
         }
+
+
+        /* ============================================================
+           EMPTY BALLOT
+        ============================================================ */
+
+        .empty-ballot {
+            padding: 25px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+
+        /* ============================================================
+           SUBMIT BUTTON
+        ============================================================ */
+
+        .ballot .button-vote {
+            display: flex;
+
+            width: min(100%, 320px);
+
+            margin: 28px auto 0;
+
+            padding: 15px 22px;
+
+            font-size: 15px;
+        }
+
+
+        /* ============================================================
+           BUTTONS
+        ============================================================ */
 
         .button {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+
             gap: 8px;
+
             margin-top: 20px;
+
             padding: 13px 20px;
+
             border-radius: var(--radius);
+
             text-decoration: none;
+
             border: 0;
+
             cursor: pointer;
+
             font-weight: 700;
+
             font-family: var(--font);
+
             transition: all .25s ease;
         }
 
-        .button:hover { transform: translateY(-2px); }
+        .button:hover {
+            transform: translateY(-2px);
+        }
 
         .button-login {
             background: var(--surface-3);
@@ -170,150 +480,82 @@
             box-shadow: var(--shadow-sm);
         }
 
-        .error-box {
-            margin-bottom: 20px;
-            padding: 14px;
-            border-radius: 10px;
-            background: rgba(255, 82, 82, .12);
-            color: #ff8a80;
-            border-left: 5px solid #ff5252;
-        }
 
-        .ballot {
-            margin-top: 22px;
-            text-align: left;
-            display: block;
-        }
-
-        .ballot-election {
-            margin-top: 18px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border-soft);
-        }
-
-        .ballot-election-title {
-            margin: 0 0 12px;
-            color: var(--green-light);
-            font-size: 1rem;
-        }
-
-        .ballot-election-positions {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .ballot-position {
-            min-width: 0;
-            margin: 0;
-            padding: 16px;
-            background: var(--surface-3);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius);
-            transition: border-color .2s ease, box-shadow .2s ease;
-        }
-
-        .ballot-position:hover {
-            border-color: rgba(34, 197, 94, .55);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .ballot-position legend {
-            width: 100%;
-            padding: 0 0 10px;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-soft);
-        }
-
-        .candidate-option {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 6px;
-            border-top: 1px solid var(--border-soft);
-            cursor: pointer;
-            border-radius: 10px;
-            transition: background .2s ease;
-        }
-
-        .candidate-option:hover { background: rgba(34, 197, 94, .08); }
-
-        .candidate-option:first-of-type {
-            border-top: 0;
-        }
-
-        .candidate-option input {
-            width: 18px;
-            height: 18px;
-        }
-
-        .candidate-party {
-            color: var(--gray);
-            font-size: 13px;
-            display: block;
-            margin-top: 2px;
-        }
-
-        .limit-note {
-            color: var(--yellow);
-            font-size: 13px;
-        }
-
-        .success-box {
-            margin-bottom: 20px;
-            padding: 14px;
-            border-radius: 10px;
-            background: rgba(0, 200, 83, .12);
-            color: var(--green-light);
-            border-left: 5px solid var(--green);
-        }
-
-        .ballot .button-vote {
-            display: flex;
-            margin-right: auto;
-            margin-left: auto;
-            min-width: min(100%, 280px);
-            margin-top: 22px;
-        }
+        /* ============================================================
+           MODAL
+        ============================================================ */
 
         .selection-modal {
             position: fixed;
             inset: 0;
+
             z-index: 9999;
+
             display: none;
+
             align-items: center;
             justify-content: center;
+
             padding: 20px;
+
             background: rgba(5, 10, 20, .72);
+
             backdrop-filter: blur(6px);
         }
 
-        .selection-modal.is-open { display: flex; }
+        .selection-modal.is-open {
+            display: flex;
+        }
 
         .selection-modal-card {
             width: min(100%, 400px);
+
             padding: 28px;
+
             text-align: center;
+
             border: 1px solid var(--border-soft);
             border-radius: var(--radius-lg);
+
             background: var(--surface-2);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
+
+            box-shadow:
+                0 14px 40px rgba(0, 0, 0, .6);
         }
 
         .selection-modal-icon {
             width: 62px;
             height: 62px;
+
             margin: 0 auto 14px;
+
             display: grid;
             place-items: center;
+
             border-radius: 50%;
+
             color: #facc15;
+
             background: rgba(250, 204, 21, .14);
+
             font-size: 27px;
         }
 
-        .selection-modal-card h2 { margin: 0 0 8px; font-size: 22px; }
-        .selection-modal-card p { margin: 0 0 20px; color: var(--text-soft); line-height: 1.55; }
+        .selection-modal-card h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        .selection-modal-card p {
+            margin: 0 0 20px;
+            color: var(--text-soft);
+            line-height: 1.55;
+        }
+
+
+        /* ============================================================
+           MOBILE
+        ============================================================ */
 
         @media (max-width: 600px) {
 
@@ -329,12 +571,34 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .ballot-election-positions { grid-template-columns: 1fr; }
-
-            .announcement { padding: 20px 14px; }
+            .announcement {
+                padding: 20px 14px;
+            }
 
             .count-number {
                 font-size: 25px;
+            }
+
+            .position-header {
+                padding: 18px 16px;
+            }
+
+            .candidate-list {
+                padding: 8px 12px 14px;
+            }
+
+            .candidate-option {
+                padding: 14px 12px;
+                gap: 10px;
+            }
+
+            .candidate-name {
+                font-size: 15px;
+            }
+
+            .candidate-number {
+                min-width: 42px;
+                padding: 6px 7px;
             }
 
         }
@@ -343,11 +607,18 @@
 
 </head>
 
+
 <body class="auth-body voter-voting-body">
+
 
 <div class="auth-wrapper voting-page">
 
     <div class="auth-card voting-card animate-in">
+
+
+        <!-- =========================================================
+             HEADER
+        ========================================================== -->
 
         <div class="voting-title">
 
@@ -365,9 +636,9 @@
         </div>
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              SERVER STATE
-             ===================================================== --}}
+        ========================================================== -->
 
         @php
 
@@ -381,12 +652,18 @@
 
             $endIso = $voting_end ?? null;
 
+            $oldCandidates = old('candidate_id', []);
+
+            if (!is_array($oldCandidates)) {
+                $oldCandidates = [];
+            }
+
         @endphp
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              ERRORS
-             ===================================================== --}}
+        ========================================================== -->
 
         @if ($errors->any())
 
@@ -405,15 +682,18 @@
         @endif
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              ALREADY VOTED
-             ===================================================== --}}
+        ========================================================== -->
 
         @if ($hasVoted)
 
             <div class="announcement">
 
-                <h2>Vote Already Submitted</h2>
+                <h2>
+                    <i class="fas fa-circle-check"></i>
+                    Vote Already Submitted
+                </h2>
 
                 <p>
                     You have already submitted your ballot.
@@ -423,15 +703,16 @@
                     href="{{ route('voter.result') }}"
                     class="button button-vote"
                 >
+                    <i class="fas fa-chart-column"></i>
                     View Results
                 </a>
 
             </div>
 
 
-        {{-- =====================================================
-             LIVE
-             ===================================================== --}}
+        <!-- =========================================================
+             LIVE VOTING
+        ========================================================== -->
 
         @elseif ($votingOpen)
 
@@ -440,12 +721,15 @@
                 class="announcement live"
             >
 
-                <h2>Voting is LIVE</h2>
+                <h2>
+                    <i class="fas fa-circle-check"></i>
+                    Voting is LIVE
+                </h2>
 
                 <p>
-                    The election is currently open.
-                    You may cast your vote now.
+                    Select your candidate for each position.
                 </p>
+
 
                 @if ($startIso)
 
@@ -477,72 +761,247 @@
                 @endif
 
 
+                <!-- =================================================
+                     BALLOT
+                ================================================== -->
+
                 @if (!empty($candidates))
 
-                    <form method="POST" action="{{ route('voter.vote') }}" class="ballot">
+                    <form
+                        method="POST"
+                        action="{{ route('voter.vote') }}"
+                        class="ballot"
+                        id="ballotForm"
+                    >
 
                         @csrf
 
-                        @foreach ($elections as $ballotElection)
+
+                        <!-- =================================================
+                             POSITION-FIRST BALLOT
+                        ==================================================
+
+                        IMPORTANT:
+
+                        We loop through POSITIONS first.
+
+                        This means:
+
+                        President
+                            Edrian Panteras
+                            CONNECT PARTYLIST
+                            #15
+
+                            Christian Dave V. Ceda
+                            BYTE PARTYLIST
+
+                        Vice President
+                            Candidate A
+                            Candidate B
+
+                        etc.
+
+                        The election name is displayed with each candidate
+                        instead of creating a separate election section.
+                        ================================================== -->
+
+
+                        @foreach ($positions as $position)
 
                             @php
-                                $electionCandidates = $candidates[$ballotElection->election_id] ?? [];
+
+                                $positionId = $position->position_id;
+
+                                $maxVotes = max(
+                                    1,
+                                    (int) ($position->max_votes ?? 1)
+                                );
+
+                                $positionCandidates = [];
+
+                                /*
+                                 * Collect every candidate belonging to
+                                 * this position from every election.
+                                 */
+                                foreach ($elections as $ballotElection) {
+
+                                    $electionId = $ballotElection->election_id;
+
+                                    $electionCandidates =
+                                        $candidates[$electionId] ?? [];
+
+                                    $theseCandidates =
+                                        $electionCandidates[$positionId] ?? [];
+
+                                    foreach ($theseCandidates as $candidate) {
+
+                                        /*
+                                         * Attach the election name so
+                                         * the voter knows which election
+                                         * the candidate belongs to.
+                                         */
+                                        $candidate->display_election_name =
+                                            $ballotElection->election_name;
+
+                                        $positionCandidates[] = $candidate;
+
+                                    }
+
+                                }
+
                             @endphp
 
-                            @if (!empty($electionCandidates))
 
-                                <section class="ballot-election">
+                            @if (!empty($positionCandidates))
 
-                                    <h3 class="ballot-election-title">
-                                        <i class="fas fa-square-poll-vertical"></i>
-                                        {{ $ballotElection->election_name }}
-                                    </h3>
+                                <section
+                                    class="position-section"
+                                    data-max="{{ $maxVotes }}"
+                                    data-position="{{ $positionId }}"
+                                >
 
-                                    <div class="ballot-election-positions">
 
-                                        @foreach ($positions as $position)
+                                    <!-- =====================================
+                                         POSITION HEADER
+                                    ====================================== -->
 
-                                            @php
-                                                $positionCandidates = $electionCandidates[$position->position_id] ?? [];
-                                                $maxVotes = max(1, (int) ($position->max_votes ?? 1));
-                                            @endphp
+                                    <div class="position-header">
 
-                                            @if (!empty($positionCandidates))
+                                        <h2 class="position-name">
 
-                                                <fieldset class="ballot-position" data-max="{{ $maxVotes }}">
+                                            <i class="fas fa-landmark"></i>
 
-                                                    <legend>
-                                                        <strong>{{ $position->position_name }}</strong>
-                                                        <span class="limit-note">(choose up to {{ $maxVotes }})</span>
-                                                    </legend>
+                                            {{ $position->position_name }}
 
-                                                    @foreach ($positionCandidates as $candidate)
+                                        </h2>
 
-                                                        <label class="candidate-option">
+                                        <p class="position-instruction">
+                                            Select your candidate
+                                        </p>
 
-                                                            <input
-                                                                type="checkbox"
-                                                                name="candidate_id[]"
-                                                                value="{{ $candidate->candidate_id }}"
-                                                                {{ in_array((string) $candidate->candidate_id, old('candidate_id', []), true) ? 'checked' : '' }}
-                                                            >
+                                        <span class="position-limit">
 
-                                                            <span>
-                                                                <strong>{{ $candidate->candidate_name }}</strong>
-                                                                <span class="candidate-party">
-                                                                    {{ $candidate->party_list ?: 'Independent' }}
-                                                                </span>
-                                                            </span>
+                                            <i class="fas fa-check"></i>
 
-                                                        </label>
+                                            Choose
+                                            {{ $maxVotes }}
 
-                                                    @endforeach
+                                        </span>
 
-                                                </fieldset>
+                                    </div>
 
-                                            @endif
+
+                                    <!-- =====================================
+                                         CANDIDATES
+                                    ====================================== -->
+
+                                    <div class="candidate-list">
+
+
+                                        @foreach ($positionCandidates as $candidate)
+
+                                            <label class="candidate-option">
+
+
+                                                <!--
+                                                Keep checkbox because your
+                                                backend currently expects:
+
+                                                candidate_id[]
+
+                                                The JavaScript will enforce
+                                                max_votes.
+                                                -->
+
+                                                <input
+                                                    type="checkbox"
+                                                    name="candidate_id[]"
+                                                    value="{{ $candidate->candidate_id }}"
+
+                                                    data-position="{{ $positionId }}"
+
+                                                    {{ in_array(
+                                                        (string) $candidate->candidate_id,
+                                                        array_map('strval', $oldCandidates),
+                                                        true
+                                                    ) ? 'checked' : '' }}
+                                                >
+
+
+                                                <!-- =================================
+                                                     CANDIDATE INFORMATION
+                                                ================================== -->
+
+                                                <span class="candidate-information">
+
+
+                                                    <span class="candidate-name">
+
+                                                        {{ $candidate->candidate_name }}
+
+                                                    </span>
+
+
+                                                    <span class="candidate-party">
+
+                                                        <strong>Party List:</strong>
+
+                                                        {{ $candidate->party_list ?: 'Independent' }}
+
+                                                    </span>
+
+
+                                                    @if (!empty($candidate->display_election_name))
+
+                                                        <span class="candidate-party">
+
+                                                            <strong>Election:</strong>
+
+                                                            {{ $candidate->display_election_name }}
+
+                                                        </span>
+
+                                                    @endif
+
+
+                                                </span>
+
+
+                                                <!-- =================================
+                                                     CANDIDATE NUMBER
+                                                ================================== -->
+
+                                                @if (
+                                                    isset($candidate->candidate_number)
+                                                    && $candidate->candidate_number !== null
+                                                    && $candidate->candidate_number !== ''
+                                                )
+
+                                                    <span class="candidate-number">
+
+                                                        #{{ $candidate->candidate_number }}
+
+                                                    </span>
+
+                                                @elseif (
+                                                    isset($candidate->number)
+                                                    && $candidate->number !== null
+                                                    && $candidate->number !== ''
+                                                )
+
+                                                    <span class="candidate-number">
+
+                                                        #{{ $candidate->number }}
+
+                                                    </span>
+
+                                                @endif
+
+
+                                            </label>
 
                                         @endforeach
+
 
                                     </div>
 
@@ -552,24 +1011,91 @@
 
                         @endforeach
 
-                        <button type="submit" class="button button-vote">
-                            Submit My Vote
-                        </button>
+
+                        <!-- =================================================
+                             NO CANDIDATES
+                        ================================================== -->
+
+                        @if (
+                            empty($positions) ||
+                            collect($positions)->every(function ($position) use ($elections, $candidates) {
+
+                                foreach ($elections as $ballotElection) {
+
+                                    $electionCandidates =
+                                        $candidates[$ballotElection->election_id] ?? [];
+
+                                    if (
+                                        !empty(
+                                            $electionCandidates[$position->position_id]
+                                            ?? []
+                                        )
+                                    ) {
+                                        return false;
+                                    }
+
+                                }
+
+                                return true;
+
+                            })
+                        )
+
+                            <div class="empty-ballot">
+
+                                <i class="fas fa-box-open"></i>
+
+                                <p>
+                                    No candidates are available on the ballot yet.
+                                </p>
+
+                            </div>
+
+                        @endif
+
+
+                        <!-- =================================================
+                             SUBMIT
+                        ================================================== -->
+
+                        @if (!empty($candidates))
+
+                            <button
+                                type="submit"
+                                class="button button-vote"
+                            >
+
+                                <i class="fas fa-paper-plane"></i>
+
+                                Submit My Vote
+
+                            </button>
+
+                        @endif
+
 
                     </form>
 
                 @else
 
-                    <p class="schedule">No candidates are available on the ballot yet.</p>
+                    <div class="empty-ballot">
+
+                        <i class="fas fa-box-open"></i>
+
+                        <p>
+                            No candidates are available on the ballot yet.
+                        </p>
+
+                    </div>
 
                 @endif
 
             </div>
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              UPCOMING
-             ===================================================== --}}
+        ========================================================== -->
 
         @elseif ($votingStatus === 'upcoming')
 
@@ -578,7 +1104,9 @@
                 class="announcement upcoming"
             >
 
-                <h2>Voting Announcement</h2>
+                <h2>
+                    Voting Announcement
+                </h2>
 
                 <p>
                     Voting has not started yet.
@@ -682,9 +1210,9 @@
             </div>
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              ENDED
-             ===================================================== --}}
+        ========================================================== -->
 
         @elseif ($votingStatus === 'ended')
 
@@ -693,7 +1221,9 @@
                 class="announcement ended"
             >
 
-                <h2>Voting has ended</h2>
+                <h2>
+                    Voting has ended
+                </h2>
 
                 <p>
                     Voting has already ended.
@@ -703,9 +1233,9 @@
             </div>
 
 
-        {{-- =====================================================
+        <!-- =========================================================
              UNSCHEDULED
-             ===================================================== --}}
+        ========================================================== -->
 
         @else
 
@@ -714,7 +1244,9 @@
                 class="announcement"
             >
 
-                <h2>Voting has not started yet</h2>
+                <h2>
+                    Voting has not started yet
+                </h2>
 
                 <p>
                     Please wait for the administrator to schedule
@@ -726,29 +1258,78 @@
         @endif
 
 
+        <!-- =========================================================
+             LOGOUT
+        ========================================================== -->
+
         <div style="text-align:center;">
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form
+                method="POST"
+                action="{{ route('logout') }}"
+            >
+
                 @csrf
-                <button type="submit" class="button button-login">
-                    <i class="fas fa-right-from-bracket"></i> Logout
+
+                <button
+                    type="submit"
+                    class="button button-login"
+                >
+
+                    <i class="fas fa-right-from-bracket"></i>
+
+                    Logout
+
                 </button>
+
             </form>
 
         </div>
+
 
     </div>
 
 </div>
 
 
-<div id="selectionModal" class="selection-modal" role="dialog" aria-modal="true" aria-labelledby="selectionModalTitle">
+<!-- ================================================================
+     SELECTION MODAL
+================================================================ -->
+
+<div
+    id="selectionModal"
+    class="selection-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="selectionModalTitle"
+>
+
     <div class="selection-modal-card">
-        <div class="selection-modal-icon"><i class="fas fa-hand-pointer"></i></div>
-        <h2 id="selectionModalTitle">Choose a candidate</h2>
-        <p id="selectionModalMessage">Please choose at least one candidate before submitting your vote.</p>
-        <button type="button" id="selectionModalClose" class="button button-vote">Continue Voting</button>
+
+        <div class="selection-modal-icon">
+
+            <i class="fas fa-hand-pointer"></i>
+
+        </div>
+
+        <h2 id="selectionModalTitle">
+            Choose a candidate
+        </h2>
+
+        <p id="selectionModalMessage">
+            Please choose at least one candidate before submitting your vote.
+        </p>
+
+        <button
+            type="button"
+            id="selectionModalClose"
+            class="button button-vote"
+        >
+            Continue Voting
+        </button>
+
     </div>
+
 </div>
 
 
@@ -759,11 +1340,9 @@
     'use strict';
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | ELEMENTS
-    |--------------------------------------------------------------------------
-    */
+    /* ================================================================
+       COUNTDOWN
+    ================================================================ */
 
     const countdown =
         document.getElementById('countdown');
@@ -781,292 +1360,448 @@
         document.getElementById('seconds');
 
 
-    if (!countdown) {
-        return;
+    if (countdown) {
+
+        const startString =
+            countdown.dataset.start || '';
+
+        const endString =
+            countdown.dataset.end || '';
+
+
+        if (startString) {
+
+            const startTime =
+                new Date(startString).getTime();
+
+            const endTime =
+                endString
+                    ? new Date(endString).getTime()
+                    : null;
+
+
+            if (!Number.isNaN(startTime)) {
+
+
+                function pad(value) {
+
+                    return String(value).padStart(2, '0');
+
+                }
+
+
+                function updateCountdown() {
+
+                    const now =
+                        Date.now();
+
+                    const distance =
+                        startTime - now;
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | START TIME REACHED
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (distance <= 0) {
+
+                        days.textContent = '00';
+                        hours.textContent = '00';
+                        minutes.textContent = '00';
+                        seconds.textContent = '00';
+
+
+                        setTimeout(function () {
+
+                            window.location.reload();
+
+                        }, 500);
+
+
+                        return;
+
+                    }
+
+
+                    const totalSeconds =
+                        Math.floor(distance / 1000);
+
+                    const totalMinutes =
+                        Math.floor(totalSeconds / 60);
+
+                    const totalHours =
+                        Math.floor(totalMinutes / 60);
+
+                    const totalDays =
+                        Math.floor(totalHours / 24);
+
+
+                    const remainingHours =
+                        totalHours % 24;
+
+                    const remainingMinutes =
+                        totalMinutes % 60;
+
+                    const remainingSeconds =
+                        totalSeconds % 60;
+
+
+                    days.textContent =
+                        pad(totalDays);
+
+                    hours.textContent =
+                        pad(remainingHours);
+
+                    minutes.textContent =
+                        pad(remainingMinutes);
+
+                    seconds.textContent =
+                        pad(remainingSeconds);
+
+                }
+
+
+                updateCountdown();
+
+
+                const timer =
+                    setInterval(
+                        updateCountdown,
+                        1000
+                    );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | RELOAD WHEN VOTING ENDS
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    endTime &&
+                    !Number.isNaN(endTime)
+                ) {
+
+                    const untilEnd =
+                        endTime - Date.now();
+
+
+                    if (untilEnd > 0) {
+
+                        setTimeout(function () {
+
+                            clearInterval(timer);
+
+                            window.location.reload();
+
+                        }, untilEnd + 1000);
+
+                    }
+
+                }
+
+            }
+
+        }
+
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | GET SERVER-PROVIDED START TIME
-    |--------------------------------------------------------------------------
-    |
-    | The PHP controller sends an ISO-8601 value such as:
-    |
-    | 2026-08-14T08:15:00+08:00
-    |
-    | JavaScript Date understands the timezone offset.
-    |
-    */
+    /* ================================================================
+       SELECTION MODAL
+    ================================================================ */
 
-    const startString =
-        countdown.dataset.start || '';
+    const selectionModal =
+        document.getElementById('selectionModal');
 
-    const endString =
-        countdown.dataset.end || '';
+    const selectionModalTitle =
+        document.getElementById('selectionModalTitle');
+
+    const selectionModalMessage =
+        document.getElementById('selectionModalMessage');
+
+    const selectionModalClose =
+        document.getElementById('selectionModalClose');
 
 
-    if (!startString) {
+    function showSelectionModal(
+        title,
+        message
+    ) {
 
-        return;
-
-    }
-
-
-    const startTime =
-        new Date(startString).getTime();
-
-    const endTime =
-        endString
-            ? new Date(endString).getTime()
-            : null;
-
-
-    if (Number.isNaN(startTime)) {
-
-        console.error(
-            'Invalid voting start time:',
-            startString
-        );
-
-        return;
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | FORMAT NUMBER
-    |--------------------------------------------------------------------------
-    */
-
-    function pad(value) {
-
-        return String(value).padStart(2, '0');
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | UPDATE COUNTDOWN
-    |--------------------------------------------------------------------------
-    */
-
-    function updateCountdown() {
-
-        const now =
-            Date.now();
-
-        const distance =
-            startTime - now;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | START TIME REACHED
-        |--------------------------------------------------------------------------
-        */
-
-        if (distance <= 0) {
-
-            days.textContent = '00';
-            hours.textContent = '00';
-            minutes.textContent = '00';
-            seconds.textContent = '00';
-
-            /*
-            |--------------------------------------------------------------------------
-            | RELOAD PAGE
-            |--------------------------------------------------------------------------
-            |
-            | PHP will now calculate:
-            |
-            | upcoming -> open
-            |
-            | and the voting controls will appear.
-            |
-            */
-
-            setTimeout(function () {
-
-                window.location.reload();
-
-            }, 500);
-
+        if (!selectionModal) {
             return;
-
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | CALCULATE
-        |--------------------------------------------------------------------------
-        */
+        selectionModalTitle.textContent =
+            title;
 
-        const totalSeconds =
-            Math.floor(
-                distance / 1000
-            );
+        selectionModalMessage.textContent =
+            message;
 
-        const totalMinutes =
-            Math.floor(
-                totalSeconds / 60
-            );
-
-        const totalHours =
-            Math.floor(
-                totalMinutes / 60
-            );
-
-        const totalDays =
-            Math.floor(
-                totalHours / 24
-            );
-
-
-        const remainingHours =
-            totalHours % 24;
-
-        const remainingMinutes =
-            totalMinutes % 60;
-
-        const remainingSeconds =
-            totalSeconds % 60;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DISPLAY
-        |--------------------------------------------------------------------------
-        */
-
-        days.textContent =
-            pad(totalDays);
-
-        hours.textContent =
-            pad(remainingHours);
-
-        minutes.textContent =
-            pad(remainingMinutes);
-
-        seconds.textContent =
-            pad(remainingSeconds);
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | FIRST UPDATE
-    |--------------------------------------------------------------------------
-    */
-
-    updateCountdown();
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | LIVE UPDATE
-    |--------------------------------------------------------------------------
-    */
-
-    const timer =
-        setInterval(
-            updateCountdown,
-            1000
+        selectionModal.classList.add(
+            'is-open'
         );
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | SAFETY RELOAD AFTER END
-    |--------------------------------------------------------------------------
-    */
+        if (selectionModalClose) {
 
-    if (endTime && !Number.isNaN(endTime)) {
-
-        const untilEnd =
-            endTime - Date.now();
-
-        if (untilEnd > 0) {
-
-            setTimeout(function () {
-
-                clearInterval(timer);
-
-                window.location.reload();
-
-            }, untilEnd + 1000);
+            selectionModalClose.focus();
 
         }
 
     }
+
+
+    function closeSelectionModal() {
+
+        if (selectionModal) {
+
+            selectionModal.classList.remove(
+                'is-open'
+            );
+
+        }
+
+    }
+
+
+    if (selectionModalClose) {
+
+        selectionModalClose.addEventListener(
+            'click',
+            closeSelectionModal
+        );
+
+    }
+
+
+    if (selectionModal) {
+
+        selectionModal.addEventListener(
+            'click',
+            function (event) {
+
+                if (
+                    event.target ===
+                    selectionModal
+                ) {
+
+                    closeSelectionModal();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* ================================================================
+       POSITION VOTE LIMIT
+    ================================================================ */
+
+    document
+        .querySelectorAll('.position-section')
+        .forEach(function (positionSection) {
+
+
+            const limit =
+                Number(
+                    positionSection.dataset.max || 1
+                );
+
+
+            const options =
+                positionSection.querySelectorAll(
+                    'input[type="checkbox"]'
+                );
+
+
+            options.forEach(function (option) {
+
+
+                option.addEventListener(
+                    'change',
+                    function () {
+
+
+                        const selected =
+                            positionSection.querySelectorAll(
+                                'input[type="checkbox"]:checked'
+                            );
+
+
+                        if (
+                            selected.length >
+                            limit
+                        ) {
+
+                            option.checked =
+                                false;
+
+
+                            showSelectionModal(
+                                'Selection limit reached',
+                                'You may choose up to ' +
+                                limit +
+                                ' candidate(s) for ' +
+                                positionSection
+                                    .querySelector('.position-name')
+                                    .textContent
+                                    .trim() +
+                                '.'
+                            );
+
+                        }
+
+                    }
+                );
+
+            });
+
+        });
+
+
+    /* ================================================================
+       BALLOT SUBMISSION VALIDATION
+    ================================================================ */
+
+    const ballotForm =
+        document.getElementById('ballotForm');
+
+
+    if (ballotForm) {
+
+
+        ballotForm.addEventListener(
+            'submit',
+            function (event) {
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Check whether at least one candidate
+                | has been selected.
+                |--------------------------------------------------------------------------
+                */
+
+                const selectedCandidates =
+                    ballotForm.querySelectorAll(
+                        'input[name="candidate_id[]"]:checked'
+                    );
+
+
+                if (
+                    selectedCandidates.length === 0
+                ) {
+
+                    event.preventDefault();
+
+
+                    showSelectionModal(
+                        'Choose a candidate',
+                        'Please choose at least one candidate before submitting your vote.'
+                    );
+
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Validate each position.
+                |
+                | This prevents selecting more candidates
+                | than the configured max_votes.
+                |--------------------------------------------------------------------------
+                */
+
+                let invalidPosition = null;
+
+
+                document
+                    .querySelectorAll('.position-section')
+                    .forEach(function (positionSection) {
+
+
+                        if (invalidPosition) {
+                            return;
+                        }
+
+
+                        const limit =
+                            Number(
+                                positionSection.dataset.max || 1
+                            );
+
+
+                        const selected =
+                            positionSection.querySelectorAll(
+                                'input[type="checkbox"]:checked'
+                            );
+
+
+                        if (
+                            selected.length >
+                            limit
+                        ) {
+
+                            invalidPosition =
+                                positionSection;
+
+                        }
+
+                    });
+
+
+                if (invalidPosition) {
+
+                    event.preventDefault();
+
+
+                    const positionName =
+                        invalidPosition
+                            .querySelector('.position-name')
+                            .textContent
+                            .trim();
+
+
+                    const limit =
+                        Number(
+                            invalidPosition.dataset.max || 1
+                        );
+
+
+                    showSelectionModal(
+                        'Selection limit reached',
+                        'You may choose up to ' +
+                        limit +
+                        ' candidate(s) for ' +
+                        positionName +
+                        '.'
+                    );
+
+
+                    return;
+
+                }
+
+            }
+        );
+
+    }
+
 
 })();
 
-document.querySelectorAll('.ballot-position').forEach(function (position) {
-    const limit = Number(position.dataset.max || 1);
-    const options = position.querySelectorAll('input[type="checkbox"]');
-
-    options.forEach(function (option) {
-        option.addEventListener('change', function () {
-            const selected = position.querySelectorAll('input[type="checkbox"]:checked');
-
-            if (selected.length > limit) {
-                option.checked = false;
-                showSelectionModal(
-                    'Selection limit reached',
-                    'You may choose up to ' + limit + ' candidate(s) for this position.'
-                );
-            }
-        });
-    });
-});
-
-const selectionModal = document.getElementById('selectionModal');
-const selectionModalTitle = document.getElementById('selectionModalTitle');
-const selectionModalMessage = document.getElementById('selectionModalMessage');
-const selectionModalClose = document.getElementById('selectionModalClose');
-
-function showSelectionModal(title, message) {
-    if (!selectionModal) return;
-    selectionModalTitle.textContent = title;
-    selectionModalMessage.textContent = message;
-    selectionModal.classList.add('is-open');
-    selectionModalClose.focus();
-}
-
-function closeSelectionModal() {
-    if (selectionModal) selectionModal.classList.remove('is-open');
-}
-
-if (selectionModalClose) {
-    selectionModalClose.addEventListener('click', closeSelectionModal);
-}
-
-if (selectionModal) {
-    selectionModal.addEventListener('click', function (event) {
-        if (event.target === selectionModal) closeSelectionModal();
-    });
-}
-
-const ballotForm = document.querySelector('form.ballot');
-
-if (ballotForm) {
-    ballotForm.addEventListener('submit', function (event) {
-        if (!ballotForm.querySelector('input[name="candidate_id[]"]:checked')) {
-            event.preventDefault();
-            showSelectionModal(
-                'Choose a candidate',
-                'Please choose at least one candidate before submitting your vote.'
-            );
-        }
-    });
-}
-
 </script>
+
 
 </body>
 
