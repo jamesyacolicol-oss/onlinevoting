@@ -1,0 +1,2517 @@
+@extends('layouts.admin')
+
+@section('title', 'Election Results')
+
+@section('content')
+
+@php
+
+    /*
+    |--------------------------------------------------------------------------
+    | PHILIPPINE TIME
+    |--------------------------------------------------------------------------
+    */
+
+    $timezone = 'Asia/Manila';
+
+    $now = \Carbon\Carbon::now($timezone);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FIND THE CURRENT SHARED ELECTION SCHEDULE
+    |--------------------------------------------------------------------------
+    |
+    | We intentionally do NOT depend only on the "active" status.
+    |
+    | The schedule itself determines:
+    |
+    | BEFORE START
+    | LIVE
+    | ENDED
+    |
+    */
+
+    $controlElection = collect($elections)
+        ->filter(function ($election) {
+
+            return
+                !empty($election->start_at)
+                ||
+                !empty($election->end_at);
+
+        })
+        ->sortByDesc(function ($election) {
+
+            return $election->start_at ?? '0000-00-00 00:00:00';
+
+        })
+        ->first();
+
+
+    $controlStart = null;
+    $controlEnd = null;
+
+
+    if ($controlElection) {
+
+        try {
+
+            if (!empty($controlElection->start_at)) {
+
+                $controlStart = \Carbon\Carbon::parse(
+                    $controlElection->start_at,
+                    $timezone
+                )->setTimezone($timezone);
+
+            }
+
+            if (!empty($controlElection->end_at)) {
+
+                $controlEnd = \Carbon\Carbon::parse(
+                    $controlElection->end_at,
+                    $timezone
+                )->setTimezone($timezone);
+
+            }
+
+        } catch (\Throwable $e) {
+
+            $controlStart = null;
+            $controlEnd = null;
+
+        }
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DEFAULT SCHEDULE
+    |--------------------------------------------------------------------------
+    */
+
+    if (!$controlStart) {
+
+        $controlStart = $now->copy()->addMinute();
+
+    }
+
+
+    if (!$controlEnd) {
+
+        $controlEnd = $controlStart->copy()->addHours(2);
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SERVER-SIDE STATE
+    |--------------------------------------------------------------------------
+    */
+
+    $isBeforeStart =
+        $now->lt($controlStart);
+
+    $isLive =
+        $now->gte($controlStart)
+        &&
+        $now->lt($controlEnd);
+
+    $isEnded =
+        $now->gte($controlEnd);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ABSOLUTE UNIX TIMESTAMPS
+    |--------------------------------------------------------------------------
+    */
+
+    $serverNowMs =
+        $now->timestamp * 1000;
+
+    $controlStartMs =
+        $controlStart->timestamp * 1000;
+
+    $controlEndMs =
+        $controlEnd->timestamp * 1000;
+
+@endphp
+
+
+{{-- ========================================================= --}}
+{{-- PAGE HEADER                                               --}}
+{{-- ========================================================= --}}
+
+<div class="page-header">
+
+    <div>
+
+        <h1>
+            Election Results
+        </h1>
+
+        <p class="welcome">
+            View vote tallies per election and position.
+        </p>
+
+    </div>
+
+</div>
+
+
+{{-- ========================================================= --}}
+{{-- SESSION MESSAGE                                           --}}
+{{-- ========================================================= --}}
+
+@if (session('message'))
+
+    <div class="alert {{
+        session('message_type') === 'error'
+            ? 'alert-error'
+            : 'alert-success'
+    }}">
+
+        <i class="fas fa-{{
+            session('message_type') === 'error'
+                ? 'times-circle'
+                : 'check-circle'
+        }}"></i>
+
+        {{ session('message') }}
+
+    </div>
+
+@endif
+
+
+{{-- ========================================================= --}}
+{{-- STATISTICS                                                --}}
+{{-- ========================================================= --}}
+
+<div class="admin-stats">
+
+    <div class="card stat-card orbit-stat-card">
+
+        <div class="stat-icon">
+            <i class="fas fa-square-poll-vertical"></i>
+        </div>
+
+        <div class="stat-value">
+            {{ $elections->count() }}
+        </div>
+
+        <div class="stat-label">
+            Elections
+        </div>
+
+    </div>
+
+
+    <div class="card stat-card orbit-stat-card">
+
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+
+        <div class="stat-value">
+            {{ $total_votes }}
+        </div>
+
+        <div class="stat-label">
+            Total Votes
+        </div>
+
+    </div>
+
+
+    <div class="card stat-card orbit-stat-card">
+
+        <div class="stat-icon">
+            <i class="fas fa-user-tie"></i>
+        </div>
+
+        <div class="stat-value">
+            {{ $total_candidates }}
+        </div>
+
+        <div class="stat-label">
+            Candidates
+        </div>
+
+    </div>
+
+</div>
+
+
+{{-- ========================================================= --}}
+{{-- SELECT ELECTION                                          --}}
+{{-- ========================================================= --}}
+
+<div class="admin-card">
+
+    <h3>
+        <i class="fas fa-filter"></i>
+        Select Election
+    </h3>
+
+
+    <form
+        method="GET"
+        action="{{ route('admin.results') }}"
+        class="search-form flex"
+    >
+
+        <select
+            name="election_id"
+            class="form-control"
+        >
+
+            <option
+                value="all"
+                {{ $selected_election === 'all' ? 'selected' : '' }}
+            >
+                -- All Elections --
+            </option>
+
+
+            @foreach ($elections as $election)
+
+                <option
+                    value="{{ $election->election_id }}"
+                    {{
+                        $selected_election === (int) $election->election_id
+                            ? 'selected'
+                            : ''
+                    }}
+                >
+
+                    {{ $election->election_name }}
+                    -
+                    {{ $election->school_year }}
+
+                </option>
+
+            @endforeach
+
+        </select>
+
+
+        <button
+            type="submit"
+            class="btn btn-search"
+        >
+
+            <i class="fas fa-search"></i>
+
+            View Results
+
+        </button>
+
+    </form>
+
+
+    <div
+        style="
+            margin-top:16px;
+            padding:14px 16px;
+            border:1px solid var(--border-soft);
+            border-left:4px solid var(--yellow);
+            border-radius:10px;
+            background:rgba(217,156,0,.08);
+        "
+    >
+
+        <div
+            class="welcome"
+            style="margin:0;"
+        >
+
+            @if ($selected_election === 'all')
+
+                <strong>
+                    All Elections
+                </strong>
+
+                <br>
+
+                Showing results for every election in the system.
+
+            @elseif (
+                is_numeric($selected_election)
+                && (int) $selected_election > 0
+                && !empty($election_info)
+            )
+
+                <strong>
+                    {{ $election_info->election_name }}
+                </strong>
+
+                <br>
+
+                <strong>
+                    Start:
+                </strong>
+
+                {{
+                    $election_info->start_at
+                        ? \Carbon\Carbon::parse(
+                            $election_info->start_at,
+                            $timezone
+                        )->setTimezone($timezone)->format('F j, Y h:i A')
+                        : 'Not set'
+                }}
+
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+
+                <strong>
+                    End:
+                </strong>
+
+                {{
+                    $election_info->end_at
+                        ? \Carbon\Carbon::parse(
+                            $election_info->end_at,
+                            $timezone
+                        )->setTimezone($timezone)->format('F j, Y h:i A')
+                        : 'Not set'
+                }}
+
+            @else
+
+                Please select an election to view its results.
+
+            @endif
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{{-- ========================================================= --}}
+{{-- VOTING CONTROL                                           --}}
+{{-- ========================================================= --}}
+
+<div class="admin-card">
+
+    <h3>
+
+        <i class="fas fa-calendar-check"></i>
+
+        Voting Control
+
+    </h3>
+
+
+    <p
+        class="welcome"
+        style="margin-bottom:18px;"
+    >
+
+        Set one shared date and time, then control voting for all elections.
+
+    </p>
+
+
+    {{-- ===================================================== --}}
+    {{-- UNIVERSAL COUNTDOWN PANEL                             --}}
+    {{-- ===================================================== --}}
+
+    <div
+        id="votingStatusPanel"
+        data-server-now="{{ $serverNowMs }}"
+        data-start="{{ $controlStartMs }}"
+        data-end="{{ $controlEndMs }}"
+        data-status-live="{{ $isLive ? '1' : '0' }}"
+        style="
+            padding:18px;
+            border-radius:12px;
+            margin-bottom:18px;
+            border:1px solid var(--border-soft);
+            background:rgba(255,255,255,.02);
+        "
+    >
+
+        <div
+            style="
+                display:flex;
+                align-items:center;
+                gap:12px;
+            "
+        >
+
+            <div
+                id="votingStatusIconBox"
+                style="
+                    width:44px;
+                    height:44px;
+                    min-width:44px;
+                    border-radius:50%;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    background:rgba(217,156,0,.15);
+                    color:var(--yellow);
+                "
+            >
+
+                <i
+                    id="votingStatusIcon"
+                    class="fas fa-clock"
+                ></i>
+
+            </div>
+
+
+            <div>
+
+                <strong
+                    id="votingStatusTitle"
+                    style="
+                        display:block;
+                        font-size:18px;
+                    "
+                >
+
+                    @if ($isLive)
+
+                        Voting is LIVE
+
+                    @elseif ($isBeforeStart)
+
+                        Voting is SCHEDULED
+
+                    @else
+
+                        Voting is CLOSED
+
+                    @endif
+
+                </strong>
+
+
+                <span
+                    id="votingStatusDescription"
+                    style="
+                        color:#b8c0d0;
+                        font-size:13px;
+                    "
+                >
+
+                    @if ($isLive)
+
+                        All elections are currently open for voting.
+
+                    @elseif ($isBeforeStart)
+
+                        Voting will automatically open at the scheduled time.
+
+                    @else
+
+                        The voting schedule has ended.
+
+                    @endif
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div
+            style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+                gap:12px;
+                margin-top:18px;
+            "
+        >
+
+            <div
+                style="
+                    padding:13px;
+                    border-radius:8px;
+                    background:rgba(0,0,0,.15);
+                "
+            >
+
+                <div
+                    style="
+                        color:#8f98aa;
+                        font-size:11px;
+                        margin-bottom:5px;
+                    "
+                >
+                    START
+                </div>
+
+                <strong>
+                    {{ $controlStart->format('F j, Y h:i A') }}
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    padding:13px;
+                    border-radius:8px;
+                    background:rgba(0,0,0,.15);
+                "
+            >
+
+                <div
+                    style="
+                        color:#8f98aa;
+                        font-size:11px;
+                        margin-bottom:5px;
+                    "
+                >
+                    END
+                </div>
+
+                <strong>
+                    {{ $controlEnd->format('F j, Y h:i A') }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- REAL COUNTDOWN                                    --}}
+        {{-- ================================================= --}}
+
+        <div
+            id="votingCountdownBox"
+            style="
+                margin-top:16px;
+                padding:14px;
+                border-radius:8px;
+                background:rgba(0,0,0,.15);
+            "
+        >
+
+            <i
+                id="votingCountdownIcon"
+                class="fas fa-clock"
+            ></i>
+
+
+            <span
+                id="votingCountdown"
+                style="
+                    margin-left:8px;
+                    color:var(--yellow);
+                    font-weight:bold;
+                "
+            >
+
+                @if ($isLive)
+
+                    {{ $controlEnd->diffForHumans($now, [
+                        'parts' => 3,
+                        'short' => true,
+                        'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE
+                    ]) }}
+                    remaining
+
+                @elseif ($isBeforeStart)
+
+                    {{ $controlStart->diffForHumans($now, [
+                        'parts' => 3,
+                        'short' => true,
+                        'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE
+                    ]) }}
+                    until voting starts
+
+                @else
+
+                    Voting has ended.
+
+                @endif
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    {{-- ===================================================== --}}
+    {{-- LIVE STATE                                            --}}
+    {{-- ===================================================== --}}
+
+    <div
+        id="liveVotingControls"
+        style="{{ $isLive ? '' : 'display:none;' }}"
+    >
+
+        <div
+            style="
+                padding:14px;
+                margin-bottom:16px;
+                border-radius:10px;
+                border:1px solid rgba(0,168,79,.35);
+                background:rgba(0,168,79,.08);
+                color:#00a84f;
+            "
+        >
+
+            <strong>
+                <i class="fas fa-circle-check"></i>
+                Voting is currently open.
+            </strong>
+
+        </div>
+
+
+        <form id="cancelVotingForm" style="position:relative; z-index:99998; pointer-events:auto;"
+            method="POST"
+            action="{{ route('admin.elections.manageAll') }}"
+        >
+
+            @csrf
+
+            <input
+                type="hidden"
+                name="action"
+                value="cancel"
+            >
+
+
+            <button
+    type="submit"
+    id="openCancelModalBtn"
+    class="btn btn-delete"
+    style="
+        cursor:pointer !important;
+        position:relative !important;
+        z-index:99999 !important;
+        pointer-events:auto !important;
+    "
+>
+    <i class="fas fa-stop-circle"></i>
+    Stop Voting
+</button>
+
+        </form>
+
+    </div>
+
+
+    {{-- ===================================================== --}}
+    {{-- CLOSED / SCHEDULED CONTROLS                           --}}
+    {{-- ===================================================== --}}
+
+    <div
+        id="closedVotingControls"
+        style="{{ $isLive ? 'display:none;' : '' }}"
+    >
+
+        <div
+            style="
+                padding:16px;
+                margin-bottom:18px;
+                border-radius:10px;
+                border:1px solid var(--border-soft);
+                background:rgba(255,255,255,.02);
+            "
+        >
+
+            <div
+                style="
+                    display:flex;
+                    align-items:center;
+                    gap:9px;
+                "
+            >
+
+                <span
+                    id="closedStatusDot"
+                    style="
+                        width:9px;
+                        height:9px;
+                        border-radius:50%;
+                        background:#ef4444;
+                        display:inline-block;
+                    "
+                ></span>
+
+
+                <strong id="closedStatusText">
+
+                    @if ($isBeforeStart)
+
+                        Voting is currently SCHEDULED
+
+                    @else
+
+                        Voting is currently CLOSED
+
+                    @endif
+
+                </strong>
+
+            </div>
+
+
+            <div
+                id="closedStatusDescription"
+                style="
+                    margin-top:6px;
+                    margin-left:18px;
+                    color:#8f98aa;
+                    font-size:13px;
+                "
+            >
+
+                @if ($isBeforeStart)
+
+                    The page will automatically update when voting starts.
+
+                @else
+
+                    Set the schedule below and start voting when ready.
+
+                @endif
+
+            </div>
+
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- START FORM                                        --}}
+        {{-- ================================================= --}}
+
+        <form id="startVotingForm" style="position:relative; z-index:99998; pointer-events:auto;"
+            method="POST"
+            action="{{ route('admin.elections.manageAll') }}"
+            class="form-grid"
+        >
+
+            @csrf
+
+            <input
+                type="hidden"
+                name="action"
+                value="start"
+            >
+
+
+            <div class="form-group">
+
+                <label for="control_start_at">
+                    Start date &amp; time
+                </label>
+
+
+                <input
+                    id="control_start_at"
+                    type="datetime-local"
+                    name="start_at"
+                    class="form-control"
+                    value="{{ $controlStart->format('Y-m-d\TH:i') }}"
+                    required
+                >
+
+
+                <small
+                    style="
+                        display:block;
+                        margin-top:5px;
+                        color:#8f98aa;
+                    "
+                >
+
+                    Philippine Time (Asia/Manila)
+
+                </small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="control_end_at">
+                    End date &amp; time
+                </label>
+
+
+                <input
+                    id="control_end_at"
+                    type="datetime-local"
+                    name="end_at"
+                    class="form-control"
+                    value="{{ $controlEnd->format('Y-m-d\TH:i') }}"
+                    required
+                >
+
+
+                <small
+                    style="
+                        display:block;
+                        margin-top:5px;
+                        color:#8f98aa;
+                    "
+                >
+
+                    Philippine Time (Asia/Manila)
+
+                </small>
+
+            </div>
+
+
+            <div
+                class="form-group"
+                style="
+                    display:flex;
+                    align-items:end;
+                "
+            >
+
+                <button type="submit" id="openStartModalBtn" class="btn btn-add" style="cursor:pointer !important; position:relative !important; z-index:99999 !important; pointer-events:auto !important;"
+                >
+
+                    <i class="fas fa-play"></i>
+
+                    Start Voting
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{{-- ========================================================= --}}
+{{-- CONFIRMATION MODAL                                       --}}
+{{-- ========================================================= --}}
+
+<div
+    id="customConfirmModal"
+    style="
+        display:none;
+        position:fixed;
+        inset:0;
+        width:100%;
+        height:100%;
+        background:rgba(0,0,0,.75);
+        z-index:999999;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        box-sizing:border-box;
+    "
+>
+
+    <div
+        style="
+            width:100%;
+            max-width:450px;
+            background:#1e222d;
+            border:1px solid #343a49;
+            border-radius:14px;
+            padding:25px;
+            box-shadow:0 20px 60px rgba(0,0,0,.6);
+            box-sizing:border-box;
+        "
+    >
+
+        <div
+            style="
+                display:flex;
+                align-items:center;
+                gap:13px;
+                margin-bottom:15px;
+            "
+        >
+
+            <div
+                id="modalIconContainer"
+                style="
+                    width:46px;
+                    height:46px;
+                    min-width:46px;
+                    border-radius:50%;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                "
+            >
+
+                <i
+                    id="modalIconClass"
+                    class="fas fa-question"
+                ></i>
+
+            </div>
+
+
+            <h3
+                id="modalTitle"
+                style="
+                    margin:0;
+                    font-size:18px;
+                    font-weight:600;
+                    color:#fff;
+                "
+            >
+                Confirm Action
+            </h3>
+
+        </div>
+
+
+        <p
+            id="modalMessage"
+            style="
+                margin:0 0 24px 0;
+                color:#b8c0d0;
+                line-height:1.6;
+                font-size:14px;
+            "
+        >
+            Are you sure?
+        </p>
+
+
+        <div
+            style="
+                display:flex;
+                justify-content:flex-end;
+                gap:10px;
+            "
+        >
+
+            <button
+                type="button"
+                id="modalCancelBtn"
+                class="btn"
+                style="
+                    background:transparent;
+                    border:1px solid #444b5c;
+                    color:#fff;
+                    cursor:pointer;
+                "
+            >
+                No, Go Back
+            </button>
+
+
+            <button
+                type="button"
+                id="modalConfirmBtn"
+                class="btn"
+                style="
+                    cursor:pointer;
+                    font-weight:600;
+                "
+            >
+                Confirm
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{{-- ========================================================= --}}
+{{-- RESULTS                                                  --}}
+{{-- ========================================================= --}}
+
+@if ($selected_election === 'all')
+
+    @if (!empty($all_election_results))
+
+        <div class="admin-card">
+
+            <h3>
+                <i class="fas fa-list-alt"></i>
+                All Elections Summary
+            </h3>
+
+
+            <ul
+                style="
+                    margin:10px 0 0 20px;
+                    line-height:2;
+                "
+            >
+
+                @foreach ($all_election_results as $item)
+
+                    <li>
+
+                        <strong>
+                            {{ $item->election_name }}
+                        </strong>
+
+
+                        @if (!empty($item->school_year))
+
+                            ({{ $item->school_year }})
+
+                        @endif
+
+
+                        —
+
+                        <span class="badge badge-green">
+                            {{ (int) $item->vote_count }} vote(s)
+                        </span>
+
+
+                        <span
+                            class="badge badge-{{
+                                strtolower($item->status) === 'active'
+                                    ? 'green'
+                                    : (
+                                        strtolower($item->status) === 'closed'
+                                            ? 'red'
+                                            : 'yellow'
+                                    )
+                            }}"
+                        >
+
+                            {{ ucfirst($item->status) }}
+
+                        </span>
+
+
+                        <div
+                            class="welcome"
+                            style="margin:3px 0 8px;"
+                        >
+
+                            <strong>
+                                Candidates:
+                            </strong>
+
+
+                            @forelse (
+                                ($all_election_candidates[
+                                    (int) $item->election_id
+                                ] ?? [])
+                                as $candidateName
+                            )
+
+                                <span class="badge badge-yellow">
+                                    {{ $candidateName }}
+                                </span>
+
+                            @empty
+
+                                No candidates added.
+
+                            @endforelse
+
+                        </div>
+
+                    </li>
+
+                @endforeach
+
+            </ul>
+
+        </div>
+
+    @endif
+
+
+@elseif (
+    is_numeric($selected_election)
+    && (int) $selected_election > 0
+)
+
+    @if (!empty($election_info))
+
+        <div class="admin-card">
+
+            <h3>
+
+                <i class="fas fa-square-poll-vertical"></i>
+
+                {{ $election_info->election_name }}
+
+                ({{ $election_info->school_year }})
+
+            </h3>
+
+
+            <p
+                class="welcome"
+                style="margin-bottom:8px;"
+            >
+
+                Total votes cast:
+
+                <strong>
+                    {{ $election_votes }}
+                </strong>
+
+            </p>
+
+        </div>
+
+    @endif
+
+
+    @if (!empty($grouped))
+
+        @foreach ($grouped as $position_id => $group)
+
+            @php
+
+                $winner =
+                    $winners[$position_id] ?? null;
+
+            @endphp
+
+
+            <div class="admin-card">
+
+                <h3>
+
+                    <i class="fas fa-list-ol"></i>
+
+                    {{ $group['position_name'] }}
+
+                </h3>
+
+
+                <div class="admin-table">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Candidate
+                                </th>
+
+                                <th>
+                                    Votes
+                                </th>
+
+                                <th>
+                                    Vote Percentage
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach ($group['candidates'] as $candidate)
+
+                                @php
+
+                                    $pct =
+                                        $election_votes > 0
+                                            ? round(
+                                                (
+                                                    $candidate->vote_count
+                                                    /
+                                                    $election_votes
+                                                ) * 100,
+                                                1
+                                            )
+                                            : 0;
+
+
+                                    $isWinner =
+                                        $winner
+                                        &&
+                                        (int) $winner->candidate_id
+                                        ===
+                                        (int) $candidate->candidate_id;
+
+                                @endphp
+
+
+                                <tr>
+
+                                    <td>
+
+                                        @if ($isWinner)
+
+                                            <i
+                                                class="fas fa-trophy"
+                                                style="
+                                                    color:var(--yellow);
+                                                    margin-right:4px;
+                                                "
+                                            ></i>
+
+                                        @endif
+
+
+                                        <strong>
+                                            {{ $candidate->candidate_name }}
+                                        </strong>
+
+
+                                        @if ($isWinner)
+
+                                            <span class="badge badge-yellow">
+                                                WINNER
+                                            </span>
+
+                                        @endif
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="badge badge-green">
+                                            {{ $candidate->vote_count }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td style="min-width:200px;">
+
+                                        <div class="vote-pct">
+
+                                            <div
+                                                class="progress"
+                                                style="flex:1;"
+                                            >
+
+                                                <div
+                                                    class="progress-bar"
+                                                    style="
+                                                        width:{{ min(100, max(0, $pct)) }}%;
+                                                    "
+                                                ></div>
+
+                                            </div>
+
+
+                                            <span class="vote-pct-label">
+                                                {{ $pct }}%
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        @endforeach
+
+
+    @else
+
+        <div class="admin-card">
+
+            <p class="empty">
+                No candidates found for this election.
+            </p>
+
+        </div>
+
+    @endif
+
+
+@else
+
+    <div class="admin-card">
+
+        <p class="welcome">
+            Please select an election to view its specific results.
+        </p>
+
+    </div>
+
+@endif
+
+
+@endsection
+
+
+{{-- ========================================================= --}}
+{{-- JAVASCRIPT                                                --}}
+{{-- ========================================================= --}}
+
+@section('scripts')
+
+<script>
+
+(function () {
+
+    'use strict';
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ELEMENTS
+    |--------------------------------------------------------------------------
+    */
+
+    const statusPanel =
+        document.getElementById('votingStatusPanel');
+
+    const countdownBox =
+        document.getElementById('votingCountdownBox');
+
+    const countdown =
+        document.getElementById('votingCountdown');
+
+    const countdownIcon =
+        document.getElementById('votingCountdownIcon');
+
+    const statusIconBox =
+        document.getElementById('votingStatusIconBox');
+
+    const statusIcon =
+        document.getElementById('votingStatusIcon');
+
+    const statusTitle =
+        document.getElementById('votingStatusTitle');
+
+    const statusDescription =
+        document.getElementById('votingStatusDescription');
+
+    const liveControls =
+        document.getElementById('liveVotingControls');
+
+    const closedControls =
+        document.getElementById('closedVotingControls');
+
+    const closedStatusText =
+        document.getElementById('closedStatusText');
+
+    const closedStatusDescription =
+        document.getElementById('closedStatusDescription');
+
+    const closedStatusDot =
+        document.getElementById('closedStatusDot');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | COUNTDOWN DATA
+    |--------------------------------------------------------------------------
+    */
+
+    if (statusPanel && countdown) {
+
+        const serverNowMs =
+            Number(statusPanel.dataset.serverNow);
+
+        const startMs =
+            Number(statusPanel.dataset.start);
+
+        const endMs =
+            Number(statusPanel.dataset.end);
+
+
+        if (
+            Number.isFinite(serverNowMs) &&
+            Number.isFinite(startMs) &&
+            Number.isFinite(endMs) &&
+            startMs > 0 &&
+            endMs > startMs
+        ) {
+
+            /*
+            |--------------------------------------------------------------------------
+            | SERVER CLOCK OFFSET
+            |--------------------------------------------------------------------------
+            */
+
+            const browserLoadedAt =
+                Date.now();
+
+            const serverOffset =
+                serverNowMs - browserLoadedAt;
+
+
+            let startReloaded = false;
+
+            let endReloaded = false;
+
+
+            function serverTime() {
+
+                return Date.now() + serverOffset;
+
+            }
+
+
+            function formatCountdown(totalSeconds) {
+
+                totalSeconds =
+                    Math.max(
+                        0,
+                        Math.floor(totalSeconds)
+                    );
+
+
+                const days =
+                    Math.floor(
+                        totalSeconds / 86400
+                    );
+
+
+                const hours =
+                    Math.floor(
+                        (totalSeconds % 86400) / 3600
+                    );
+
+
+                const minutes =
+                    Math.floor(
+                        (totalSeconds % 3600) / 60
+                    );
+
+
+                const seconds =
+                    totalSeconds % 60;
+
+
+                const h =
+                    String(hours).padStart(2, '0');
+
+
+                const m =
+                    String(minutes).padStart(2, '0');
+
+
+                const s =
+                    String(seconds).padStart(2, '0');
+
+
+                if (days > 0) {
+
+                    return (
+                        days +
+                        'd ' +
+                        h +
+                        'h ' +
+                        m +
+                        'm ' +
+                        s +
+                        's'
+                    );
+
+                }
+
+
+                return (
+                    h +
+                    'h ' +
+                    m +
+                    'm ' +
+                    s +
+                    's'
+                );
+
+            }
+
+
+            function setBeforeStart(seconds) {
+
+                countdown.textContent =
+                    formatCountdown(seconds) +
+                    ' until voting starts';
+
+
+                countdown.style.color =
+                    'var(--yellow)';
+
+
+                if (countdownIcon) {
+
+                    countdownIcon.className =
+                        'fas fa-clock';
+
+                }
+
+
+                if (statusIcon) {
+
+                    statusIcon.className =
+                        'fas fa-clock';
+
+                }
+
+
+                if (statusIconBox) {
+
+                    statusIconBox.style.background =
+                        'rgba(217,156,0,.15)';
+
+                    statusIconBox.style.color =
+                        'var(--yellow)';
+
+                }
+
+
+                if (statusTitle) {
+
+                    statusTitle.textContent =
+                        'Voting is SCHEDULED';
+
+                }
+
+
+                if (statusDescription) {
+
+                    statusDescription.textContent =
+                        'Voting will automatically open at the scheduled time.';
+
+                }
+
+
+                if (liveControls) {
+
+                    liveControls.style.display =
+                        'none';
+
+                }
+
+
+                if (closedControls) {
+
+                    closedControls.style.display =
+                        '';
+
+                }
+
+
+                if (closedStatusText) {
+
+                    closedStatusText.textContent =
+                        'Voting is currently SCHEDULED';
+
+                }
+
+
+                if (closedStatusDescription) {
+
+                    closedStatusDescription.textContent =
+                        'The page will automatically update when voting starts.';
+
+                }
+
+
+                if (closedStatusDot) {
+
+                    closedStatusDot.style.background =
+                        'var(--yellow)';
+
+                }
+
+            }
+
+
+            function setLive(seconds) {
+
+                countdown.textContent =
+                    formatCountdown(seconds) +
+                    ' remaining';
+
+
+                countdown.style.color =
+                    '#00a84f';
+
+
+                if (countdownIcon) {
+
+                    countdownIcon.className =
+                        'fas fa-hourglass-half';
+
+                }
+
+
+                if (statusIcon) {
+
+                    statusIcon.className =
+                        'fas fa-play';
+
+                }
+
+
+                if (statusIconBox) {
+
+                    statusIconBox.style.background =
+                        'rgba(0,168,79,.15)';
+
+                    statusIconBox.style.color =
+                        '#00a84f';
+
+                }
+
+
+                if (statusTitle) {
+
+                    statusTitle.textContent =
+                        'Voting is LIVE';
+
+                }
+
+
+                if (statusDescription) {
+
+                    statusDescription.textContent =
+                        'All elections are currently open for voting.';
+
+                }
+
+
+                if (liveControls) {
+
+                    liveControls.style.display =
+                        '';
+
+                }
+
+
+                if (closedControls) {
+
+                    closedControls.style.display =
+                        'none';
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | RELOAD ONCE WHEN START TIME IS REACHED
+                |--------------------------------------------------------------------------
+                */
+
+                if (!startReloaded) {
+
+                    startReloaded = true;
+
+
+                    window.setTimeout(function () {
+
+                        window.location.reload();
+
+                    }, 1000);
+
+                }
+
+            }
+
+
+            function setEnded() {
+
+                countdown.textContent =
+                    'Voting has ended.';
+
+
+                countdown.style.color =
+                    '#ef4444';
+
+
+                if (countdownIcon) {
+
+                    countdownIcon.className =
+                        'fas fa-stop-circle';
+
+                }
+
+
+                if (statusIcon) {
+
+                    statusIcon.className =
+                        'fas fa-stop-circle';
+
+                }
+
+
+                if (statusIconBox) {
+
+                    statusIconBox.style.background =
+                        'rgba(239,68,68,.15)';
+
+                    statusIconBox.style.color =
+                        '#ef4444';
+
+                }
+
+
+                if (statusTitle) {
+
+                    statusTitle.textContent =
+                        'Voting is CLOSED';
+
+                }
+
+
+                if (statusDescription) {
+
+                    statusDescription.textContent =
+                        'The voting schedule has ended.';
+
+                }
+
+
+                if (liveControls) {
+
+                    liveControls.style.display =
+                        'none';
+
+                }
+
+
+                if (closedControls) {
+
+                    closedControls.style.display =
+                        '';
+
+                }
+
+
+                if (closedStatusText) {
+
+                    closedStatusText.textContent =
+                        'Voting is currently CLOSED';
+
+                }
+
+
+                if (closedStatusDescription) {
+
+                    closedStatusDescription.textContent =
+                        'The voting schedule has ended. Start a new schedule when ready.';
+
+                }
+
+
+                if (closedStatusDot) {
+
+                    closedStatusDot.style.background =
+                        '#ef4444';
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | RELOAD ONCE WHEN END TIME IS REACHED
+                |--------------------------------------------------------------------------
+                */
+
+                if (!endReloaded) {
+
+                    endReloaded = true;
+
+
+                    window.setTimeout(function () {
+
+                        window.location.reload();
+
+                    }, 1000);
+
+                }
+
+            }
+
+
+            function updateVotingStatus() {
+
+                const nowMs =
+                    serverTime();
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | BEFORE START
+                |--------------------------------------------------------------------------
+                */
+
+                if (nowMs < startMs) {
+
+                    const seconds =
+                        Math.ceil(
+                            (startMs - nowMs) / 1000
+                        );
+
+
+                    setBeforeStart(seconds);
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | LIVE
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    nowMs >= startMs &&
+                    nowMs < endMs
+                ) {
+
+                    const seconds =
+                        Math.ceil(
+                            (endMs - nowMs) / 1000
+                        );
+
+
+                    setLive(seconds);
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | ENDED
+                |--------------------------------------------------------------------------
+                */
+
+                if (nowMs >= endMs) {
+
+                    setEnded();
+
+                }
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | RUN IMMEDIATELY
+            |--------------------------------------------------------------------------
+            */
+
+            updateVotingStatus();
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | UPDATE EVERY SECOND
+            |--------------------------------------------------------------------------
+            */
+
+            window.setInterval(
+                updateVotingStatus,
+                1000
+            );
+
+        }
+
+        else {
+
+            countdown.textContent =
+                'Schedule unavailable';
+
+            countdown.style.color =
+                '#ef4444';
+
+        }
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CONFIRMATION MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    const modal =
+        document.getElementById(
+            'customConfirmModal'
+        );
+
+
+    const modalTitle =
+        document.getElementById(
+            'modalTitle'
+        );
+
+
+    const modalMessage =
+        document.getElementById(
+            'modalMessage'
+        );
+
+
+    const modalIconContainer =
+        document.getElementById(
+            'modalIconContainer'
+        );
+
+
+    const modalIconClass =
+        document.getElementById(
+            'modalIconClass'
+        );
+
+
+    const modalConfirmBtn =
+        document.getElementById(
+            'modalConfirmBtn'
+        );
+
+
+    const modalCancelBtn =
+        document.getElementById(
+            'modalCancelBtn'
+        );
+
+
+    const startButton = null;
+
+
+    const cancelButton = null;
+
+
+    const startForm =
+        document.getElementById(
+            'startVotingForm'
+        );
+
+
+    const cancelForm =
+        document.getElementById(
+            'cancelVotingForm'
+        );
+
+
+    const startInput =
+        document.getElementById(
+            'control_start_at'
+        );
+
+
+    const endInput =
+        document.getElementById(
+            'control_end_at'
+        );
+
+
+    let formToSubmit = null;
+
+
+    function openModal(
+        title,
+        message,
+        confirmText,
+        icon,
+        background,
+        color,
+        form
+    ) {
+
+        if (!modal) {
+
+            return;
+
+        }
+
+
+        modalTitle.textContent =
+            title;
+
+
+        modalMessage.textContent =
+            message;
+
+
+        modalConfirmBtn.textContent =
+            confirmText;
+
+
+        modalIconClass.className =
+            'fas ' + icon;
+
+
+        modalIconContainer.style.background =
+            background;
+
+
+        modalIconContainer.style.color =
+            color;
+
+
+        formToSubmit =
+            form;
+
+
+        modal.style.display =
+            'flex';
+
+
+        document.body.style.overflow =
+            'hidden';
+
+    }
+
+
+    function closeModal() {
+
+        if (!modal) {
+
+            return;
+
+        }
+
+
+        modal.style.display =
+            'none';
+
+
+        formToSubmit =
+            null;
+
+
+        document.body.style.overflow =
+            '';
+
+
+        modalConfirmBtn.disabled =
+            false;
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | START VOTING
+    |--------------------------------------------------------------------------
+    */
+
+    if (startButton) {
+
+        startButton.addEventListener(
+            'click',
+            function (event) {
+
+                event.preventDefault();
+
+
+                if (!startForm) {
+
+                    alert(
+                        'Start Voting form could not be found.'
+                    );
+
+                    return;
+
+                }
+
+
+                if (!startInput || !endInput) {
+
+                    alert(
+                        'Start or End date field could not be found.'
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    !startInput.value ||
+                    !endInput.value
+                ) {
+
+                    modalCancelBtn.style.display =
+                        'none';
+
+
+                    modalConfirmBtn.style.display =
+                        'inline-block';
+
+
+                    openModal(
+                        'Missing Schedule',
+                        'Please select both the Start date and End date before starting voting.',
+                        'Okay',
+                        'fa-exclamation-triangle',
+                        'rgba(217,156,0,.15)',
+                        'var(--yellow)',
+                        null
+                    );
+
+                    return;
+
+                }
+
+
+                const startDate =
+                    new Date(
+                        startInput.value
+                    );
+
+
+                const endDate =
+                    new Date(
+                        endInput.value
+                    );
+
+
+                if (
+                    Number.isNaN(
+                        startDate.getTime()
+                    )
+                    ||
+                    Number.isNaN(
+                        endDate.getTime()
+                    )
+                ) {
+
+                    modalCancelBtn.style.display =
+                        'none';
+
+
+                    modalConfirmBtn.style.display =
+                        'inline-block';
+
+
+                    openModal(
+                        'Invalid Schedule',
+                        'The selected Start or End date/time is invalid.',
+                        'Okay',
+                        'fa-exclamation-triangle',
+                        'rgba(217,156,0,.15)',
+                        'var(--yellow)',
+                        null
+                    );
+
+                    return;
+
+                }
+
+
+                if (endDate <= startDate) {
+
+                    modalCancelBtn.style.display =
+                        'none';
+
+
+                    modalConfirmBtn.style.display =
+                        'inline-block';
+
+
+                    openModal(
+                        'Invalid Schedule',
+                        'The End date and time must be later than the Start date and time.',
+                        'Okay',
+                        'fa-exclamation-triangle',
+                        'rgba(217,156,0,.15)',
+                        'var(--yellow)',
+                        null
+                    );
+
+                    return;
+
+                }
+
+
+                modalCancelBtn.style.display =
+                    'inline-block';
+
+
+                modalConfirmBtn.style.display =
+                    'inline-block';
+
+
+                openModal(
+                    'Start Voting',
+                    'Are you sure you want to start voting for all elections using this schedule?',
+                    'Yes, Start Voting',
+                    'fa-play',
+                    'rgba(0,168,79,.15)',
+                    '#00a84f',
+                    startForm
+                );
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | STOP VOTING
+    |--------------------------------------------------------------------------
+    */
+
+    if (cancelButton) {
+
+        cancelButton.addEventListener(
+            'click',
+            function (event) {
+
+                event.preventDefault();
+
+
+                if (!cancelForm) {
+
+                    alert(
+                        'Stop Voting form could not be found.'
+                    );
+
+                    return;
+
+                }
+
+
+                modalCancelBtn.style.display =
+                    'inline-block';
+
+
+                modalConfirmBtn.style.display =
+                    'inline-block';
+
+
+                openModal(
+                    'Stop Voting',
+                    'Are you sure you want to stop voting? This will immediately close voting for all elections.',
+                    'Yes, Stop Voting',
+                    'fa-stop-circle',
+                    'rgba(239,68,68,.15)',
+                    '#ef4444',
+                    cancelForm
+                );
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CANCEL MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    if (modalCancelBtn) {
+
+        modalCancelBtn.addEventListener(
+            'click',
+            function () {
+
+                closeModal();
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CONFIRM MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    if (modalConfirmBtn) {
+
+        modalConfirmBtn.addEventListener(
+            'click',
+            function () {
+
+                /*
+                |--------------------------------------------------------------------------
+                | INFORMATION-ONLY MODAL
+                |--------------------------------------------------------------------------
+                */
+
+                if (!formToSubmit) {
+
+                    closeModal();
+
+                    return;
+
+                }
+
+
+                modalConfirmBtn.disabled =
+                    true;
+
+
+                modalConfirmBtn.textContent =
+                    'Processing...';
+
+
+                formToSubmit.submit();
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLICK OUTSIDE MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    if (modal) {
+
+        modal.addEventListener(
+            'click',
+            function (event) {
+
+                if (
+                    event.target === modal
+                ) {
+
+                    closeModal();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ESCAPE KEY
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (
+                event.key === 'Escape'
+                &&
+                modal
+                &&
+                modal.style.display === 'flex'
+            ) {
+
+                closeModal();
+
+            }
+
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FORM VALIDATION
+    |--------------------------------------------------------------------------
+    */
+
+    if (startInput && endInput) {
+
+        function validateSchedule() {
+
+            if (
+                !startInput.value
+                ||
+                !endInput.value
+            ) {
+
+                endInput.setCustomValidity('');
+
+                return;
+
+            }
+
+
+            const start =
+                new Date(
+                    startInput.value
+                );
+
+
+            const end =
+                new Date(
+                    endInput.value
+                );
+
+
+            if (
+                !Number.isNaN(
+                    start.getTime()
+                )
+                &&
+                !Number.isNaN(
+                    end.getTime()
+                )
+                &&
+                end <= start
+            ) {
+
+                endInput.setCustomValidity(
+                    'End date/time must be later than Start date/time.'
+                );
+
+            }
+
+            else {
+
+                endInput.setCustomValidity('');
+
+            }
+
+        }
+
+
+        startInput.addEventListener(
+            'change',
+            validateSchedule
+        );
+
+
+        endInput.addEventListener(
+            'change',
+            validateSchedule
+        );
+
+    }
+
+})();
+
+</script>
+
+@endsection
+
+

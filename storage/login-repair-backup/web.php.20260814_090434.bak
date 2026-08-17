@@ -1,0 +1,794 @@
+<?php
+
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\LoginController;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+
+/*
+|--------------------------------------------------------------------------
+| LOGIN
+|--------------------------------------------------------------------------
+*/
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| DIRECT VOTER LOGIN
+|--------------------------------------------------------------------------
+|
+| Voter enters the voter code.
+| We find the voter and corresponding user.
+| Session is created.
+| Then the voter goes DIRECTLY to the ballot.
+|
+*/
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| VOTER ROUTES
+|--------------------------------------------------------------------------
+|
+| IMPORTANT:
+| These routes use VoterController.
+| There is NO AuthController.
+|
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| DEFINITIVE LOGIN ROUTES
+|--------------------------------------------------------------------------
+|
+| Code based authentication.
+|
+| Admin:
+|   admin29252647
+|
+| Voter:
+|   voter code
+|
+*/
+
+
+
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| AUTHENTICATION ROUTES
+|--------------------------------------------------------------------------
+*/
+
+
+
+Route::post('/logout', [
+    LoginController::class,
+    'logout'
+])->name('logout');
+Route::get(
+    '/voter/voting',
+    [\App\Http\Controllers\VoterController::class, 'voting']
+)->name('voter.voting');
+
+
+Route::post(
+    '/voter/vote',
+    [\App\Http\Controllers\VoterController::class, 'vote']
+)->name('voter.vote');
+
+
+Route::get(
+    '/voter/profile',
+    [\App\Http\Controllers\VoterController::class, 'profile']
+)->name('voter.profile');
+
+
+Route::get(
+    '/voter/results',
+    [\App\Http\Controllers\VoterController::class, 'results']
+)->name('voter.results');
+
+
+/*
+|--------------------------------------------------------------------------
+| ROOT
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| LOGOUT
+|--------------------------------------------------------------------------
+*/
+
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN DASHBOARD FALLBACK ROUTE
+|--------------------------------------------------------------------------
+*/
+
+
+
+
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN DASHBOARD
+|--------------------------------------------------------------------------
+|
+| Supplies the variables expected by admin/dashboard.blade.php.
+|
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN DASHBOARD
+|--------------------------------------------------------------------------
+|
+| Loads all variables required by resources/views/admin/dashboard.blade.php
+|
+*/
+
+Route::get('/admin/dashboard', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | CURRENT ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    $user = Auth::user();
+
+    if (!$user) {
+        return redirect()->route('login');
+    }
+
+    if (($user->role ?? null) !== 'admin') {
+        abort(403, 'Unauthorized.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN NAME
+    |--------------------------------------------------------------------------
+    */
+
+    $first_name =
+        $user->first_name
+        ?? null;
+
+    $last_name =
+        $user->last_name
+        ?? null;
+
+    $name =
+        $user->name
+        ?? trim(($first_name ?? '') . ' ' . ($last_name ?? ''));
+
+    /*
+    |--------------------------------------------------------------------------
+    | ELECTION STATISTICS
+    |--------------------------------------------------------------------------
+    */
+
+    $total_elections =
+        \App\Models\Election::count();
+
+    $total_voters =
+        \App\Models\Voter::count();
+
+    $total_candidates =
+        \App\Models\Candidate::count();
+
+    $total_positions =
+        \App\Models\Position::count();
+
+    /*
+    |--------------------------------------------------------------------------
+    | ACTIVE ELECTION
+    |--------------------------------------------------------------------------
+    */
+
+    $active_election = null;
+
+    try {
+
+        $active_election =
+            \App\Models\Election::query()
+                ->where(function ($query) {
+
+                    $query
+                        ->where('status', 'active')
+                        ->orWhere('status', 'ongoing')
+                        ->orWhere('status', 'live');
+
+                })
+                ->orderByDesc('id')
+                ->first();
+
+    } catch (\Throwable $e) {
+
+        $active_election = null;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ELECTION COLLECTIONS
+    |--------------------------------------------------------------------------
+    */
+
+    $elections =
+        \App\Models\Election::query()
+            ->orderByDesc('id')
+            ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | CANDIDATES
+    |--------------------------------------------------------------------------
+    */
+
+    $candidates =
+        \App\Models\Candidate::query()
+            ->orderByDesc('id')
+            ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | POSITIONS
+    |--------------------------------------------------------------------------
+    */
+
+    $positions =
+        \App\Models\Position::query()
+            ->orderBy('id')
+            ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOTERS
+    |--------------------------------------------------------------------------
+    */
+
+    $voters =
+        \App\Models\Voter::query()
+            ->orderByDesc('id')
+            ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOTES
+    |--------------------------------------------------------------------------
+    */
+
+    $total_votes = 0;
+
+    try {
+
+        $total_votes =
+            \App\Models\Vote::count();
+
+    } catch (\Throwable $e) {
+
+        $total_votes = 0;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | COMMON DASHBOARD ALIASES
+    |--------------------------------------------------------------------------
+    */
+
+    $admin =
+        $user;
+
+    $current_user =
+        $user;
+
+    /*
+    |--------------------------------------------------------------------------
+    | RENDER DASHBOARD
+    |--------------------------------------------------------------------------
+    */
+
+    return view('admin.dashboard', compact(
+        'user',
+        'admin',
+        'current_user',
+
+        'name',
+        'first_name',
+        'last_name',
+
+        'total_elections',
+        'total_voters',
+        'total_candidates',
+        'total_positions',
+        'total_votes',
+
+        'active_election',
+
+        'elections',
+        'candidates',
+        'positions',
+        'voters'
+    ));
+
+})->name('admin.dashboard');
+
+
+/*
+|--------------------------------------------------------------------------
+| LOGIN
+|--------------------------------------------------------------------------
+| Single-code login.
+|
+| ADMIN:
+|   users.code
+|   users.role = admin
+|
+| VOTER:
+|   voters.code
+|   users.student_id
+|
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/login', function () {
+
+    return view('login');
+
+})->name('login');
+
+
+Route::post('/login', function (\Illuminate\Http\Request $request) {
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDATE CODE
+    |--------------------------------------------------------------------------
+    */
+
+    $request->validate([
+        'code' => [
+            'required',
+            'string',
+            'max:100',
+        ],
+    ], [
+        'code.required' => 'Please enter your code.',
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | NORMALIZE CODE
+    |--------------------------------------------------------------------------
+    */
+
+    $code = trim((string) $request->input('code'));
+
+    if ($code === '') {
+
+        return back()
+            ->withInput()
+            ->withErrors([
+                'code' => 'Please enter your code.',
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN LOGIN
+    |--------------------------------------------------------------------------
+    |
+    | IMPORTANT:
+    | Admin code comes from users.code.
+    |
+    */
+
+    $admin = \Illuminate\Support\Facades\DB::table('users')
+        ->whereRaw(
+            'UPPER(TRIM(code)) = UPPER(TRIM(?))',
+            [$code]
+        )
+        ->whereRaw(
+            'LOWER(TRIM(role)) = ?',
+            ['admin']
+        )
+        ->first();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN FOUND
+    |--------------------------------------------------------------------------
+    */
+
+    if ($admin) {
+
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK ADMIN STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        $adminStatus = strtolower(
+            trim((string) ($admin->status ?? 'active'))
+        );
+
+        if ($adminStatus === 'inactive') {
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'code' => 'Your administrator account is inactive.',
+                ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REGENERATE SESSION
+        |--------------------------------------------------------------------------
+        */
+
+        $request->session()->regenerate();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CREATE ADMIN SESSION
+        |--------------------------------------------------------------------------
+        */
+
+        $request->session()->put([
+            'user_id' => (int) $admin->id,
+
+            'role' => 'admin',
+
+            'student_id' => (string) (
+                $admin->student_id ?? 'admin'
+            ),
+
+            'first_name' => (string) (
+                $admin->first_name ?? 'System'
+            ),
+
+            'last_name' => (string) (
+                $admin->last_name ?? 'Administrator'
+            ),
+
+            'voter_code' => '',
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE LAST LOGIN
+        |--------------------------------------------------------------------------
+        */
+
+        try {
+
+            if (
+                \Illuminate\Support\Facades\Schema::hasColumn(
+                    'users',
+                    'last_login'
+                )
+            ) {
+
+                \Illuminate\Support\Facades\DB::table('users')
+                    ->where('id', $admin->id)
+                    ->update([
+                        'last_login' => now(),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+        } catch (\Throwable $e) {
+
+            \Illuminate\Support\Facades\Log::warning(
+                'Admin last_login update failed.',
+                [
+                    'error' => $e->getMessage(),
+                ]
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOG SUCCESS
+        |--------------------------------------------------------------------------
+        */
+
+        \Illuminate\Support\Facades\Log::info(
+            'ADMIN LOGIN SUCCESS',
+            [
+                'user_id' => $admin->id,
+                'role' => $admin->role,
+            ]
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            \Illuminate\Support\Facades\Route::has(
+                'admin.dashboard'
+            )
+        ) {
+
+            return redirect()->route(
+                'admin.dashboard'
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | FALLBACK ADMIN ROUTES
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            \Illuminate\Support\Facades\Route::has(
+                'admin.index'
+            )
+        ) {
+
+            return redirect()->route(
+                'admin.index'
+            );
+        }
+
+
+        if (
+            \Illuminate\Support\Facades\Route::has(
+                'admin.home'
+            )
+        ) {
+
+            return redirect()->route(
+                'admin.home'
+            );
+        }
+
+
+        return redirect('/admin');
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOTER LOGIN
+    |--------------------------------------------------------------------------
+    */
+
+    $voter = \Illuminate\Support\Facades\DB::table('voters')
+        ->whereRaw(
+            'UPPER(TRIM(code)) = UPPER(TRIM(?))',
+            [$code]
+        )
+        ->first();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | INVALID CODE
+    |--------------------------------------------------------------------------
+    */
+
+    if (!$voter) {
+
+        \Illuminate\Support\Facades\Log::warning(
+            'LOGIN FAILED - INVALID CODE',
+            [
+                'code' => $code,
+            ]
+        );
+
+        return back()
+            ->withInput()
+            ->withErrors([
+                'code' => 'Incorrect code. Please check your code and try again.',
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FIND VOTER USER
+    |--------------------------------------------------------------------------
+    */
+
+    $user = \Illuminate\Support\Facades\DB::table('users')
+        ->where(
+            'student_id',
+            $voter->student_id
+        )
+        ->whereRaw(
+            'LOWER(TRIM(role)) = ?',
+            ['voter']
+        )
+        ->first();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOTER USER MISSING
+    |--------------------------------------------------------------------------
+    */
+
+    if (!$user) {
+
+        return back()
+            ->withInput()
+            ->withErrors([
+                'code' => 'Voter account not found.',
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CHECK VOTER STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    $voterStatus = strtolower(
+        trim((string) ($voter->status ?? 'active'))
+    );
+
+    $userStatus = strtolower(
+        trim((string) ($user->status ?? 'active'))
+    );
+
+
+    if (
+        $voterStatus === 'inactive' ||
+        $userStatus === 'inactive'
+    ) {
+
+        return back()
+            ->withInput()
+            ->withErrors([
+                'code' => 'Your voter account is inactive.',
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | REGENERATE VOTER SESSION
+    |--------------------------------------------------------------------------
+    */
+
+    $request->session()->regenerate();
+
+
+    $request->session()->put([
+        'user_id' => (int) $user->id,
+
+        'role' => 'voter',
+
+        'student_id' => (string) $voter->student_id,
+
+        'first_name' => (string) (
+            $user->first_name ??
+            $voter->first_name ??
+            ''
+        ),
+
+        'last_name' => (string) (
+            $user->last_name ??
+            $voter->last_name ??
+            ''
+        ),
+
+        'voter_code' => $code,
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE VOTER LAST LOGIN
+    |--------------------------------------------------------------------------
+    */
+
+    try {
+
+        if (
+            \Illuminate\Support\Facades\Schema::hasColumn(
+                'users',
+                'last_login'
+            )
+        ) {
+
+            \Illuminate\Support\Facades\DB::table('users')
+                ->where('id', $user->id)
+                ->update([
+                    'last_login' => now(),
+                    'updated_at' => now(),
+                ]);
+        }
+
+    } catch (\Throwable $e) {
+
+        \Illuminate\Support\Facades\Log::warning(
+            'Voter last_login update failed.',
+            [
+                'error' => $e->getMessage(),
+            ]
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOTER LOGIN SUCCESS
+    |--------------------------------------------------------------------------
+    */
+
+    \Illuminate\Support\Facades\Log::info(
+        'VOTER LOGIN SUCCESS',
+        [
+            'user_id' => $user->id,
+            'student_id' => $voter->student_id,
+            'role' => 'voter',
+        ]
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GO DIRECTLY TO BALLOT
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        \Illuminate\Support\Facades\Route::has(
+            'voter.voting'
+        )
+    ) {
+
+        return redirect()->route(
+            'voter.voting'
+        );
+    }
+
+
+    return redirect('/voter/voting');
+
+})->name('login.submit');
+

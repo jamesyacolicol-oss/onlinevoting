@@ -1,0 +1,348 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class LoginController extends Controller
+{
+    /*
+    |--------------------------------------------------------------------------
+    | LOGIN PAGE
+    |--------------------------------------------------------------------------
+    */
+
+    public function showLoginForm()
+    {
+        return view('login');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOGIN
+    |--------------------------------------------------------------------------
+    |
+    | One code field is used.
+    |
+    | ADMIN:
+    |   admin29252647
+    |
+    | VOTER:
+    |   voter code
+    |
+    */
+
+    public function login(Request $request)
+    {
+        $request->validate([
+            'code' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+        ], [
+            'code.required' => 'Please enter your code.',
+        ]);
+
+        $code = trim((string) $request->input('code'));
+
+        if ($code === '') {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'code' => 'Please enter your code.',
+                ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | IMPORTANT:
+        | SEARCH USERS FIRST
+        |--------------------------------------------------------------------------
+        |
+        | This is what guarantees admin29252647 is detected as ADMIN.
+        |
+        */
+
+        $user = DB::table('users')
+            ->where('code', $code)
+            ->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN LOGIN
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user && strtolower(trim((string) $user->role)) === 'admin') {
+
+            if (
+                isset($user->status) &&
+                strtolower(trim((string) $user->status)) !== 'active'
+            ) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'code' => 'The administrator account is inactive.',
+                    ]);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | REGENERATE SESSION
+            |--------------------------------------------------------------------------
+            */
+
+            $request->session()->regenerate();
+
+            $request->session()->put([
+                'user_id' => (int) $user->id,
+                'role' => 'admin',
+                'student_id' => (string) ($user->student_id ?? ''),
+                'first_name' => (string) ($user->first_name ?? 'System'),
+                'last_name' => (string) ($user->last_name ?? 'Administrator'),
+            ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | LAST LOGIN
+            |--------------------------------------------------------------------------
+            */
+
+            try {
+                DB::table('users')
+                    ->where('id', $user->id)
+                    ->update([
+                        'last_login' => now(),
+                    ]);
+            } catch (\Throwable $e) {
+                // Do not prevent admin login if last_login is unavailable.
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | DIRECT ADMIN REDIRECT
+            |--------------------------------------------------------------------------
+            */
+
+            return redirect()
+                ->route('admin.dashboard');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | VOTER LOGIN
+        |--------------------------------------------------------------------------
+        */
+
+        $voter = DB::table('voters')
+            ->where('code', $code)
+            ->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | If code is not a voter code
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$voter) {
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'code' => 'Invalid voter code.',
+                ]);
+        }
+
+        $studentId = trim((string) ($voter->student_id ?? ''));
+
+        if ($studentId === '') {
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'code' => 'This voter account does not have a valid student ID.',
+                ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | FIND USER
+        |--------------------------------------------------------------------------
+        */
+
+        $user = DB::table('users')
+            ->where('student_id', $studentId)
+            ->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | CREATE USER IF MISSING
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$user) {
+
+            $safeStudentId = preg_replace(
+                '/[^A-Za-z0-9]/',
+                '',
+                $studentId
+            );
+
+            $email = 'voter_' . $safeStudentId . '@voter.local';
+
+            DB::table('users')->insert([
+                'name' => 'Voter - ' . $studentId,
+                'first_name' => $voter->first_name ?? '',
+                'last_name' => $voter->last_name ?? '',
+                'student_id' => $studentId,
+                'role' => 'voter',
+                'code' => $code,
+                'status' => 'active',
+                'email' => $email,
+                'password' => bcrypt($code),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $user = DB::table('users')
+                ->where('student_id', $studentId)
+                ->first();
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | NEVER ALLOW ADMIN CODE TO BECOME VOTER
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user &&
+            strtolower(trim((string) ($user->role ?? 'voter'))) === 'admin'
+        ) {
+
+            $request->session()->regenerate();
+
+            $request->session()->put([
+                'user_id' => (int) $user->id,
+                'role' => 'admin',
+                'student_id' => (string) ($user->student_id ?? ''),
+                'first_name' => (string) ($user->first_name ?? 'System'),
+                'last_name' => (string) ($user->last_name ?? 'Administrator'),
+            ]);
+
+            return redirect()
+                ->route('admin.dashboard');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | ACCOUNT STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        $voterStatus = strtolower(
+            trim((string) ($voter->status ?? 'active'))
+        );
+
+        $userStatus = strtolower(
+            trim((string) ($user->status ?? 'active'))
+        );
+
+        if (
+            $voterStatus === 'inactive' ||
+            $userStatus === 'inactive'
+        ) {
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'code' => 'Your voter account is inactive.',
+                ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SESSION
+        |--------------------------------------------------------------------------
+        */
+
+        $request->session()->regenerate();
+
+        $request->session()->put([
+            'user_id' => (int) $user->id,
+            'role' => 'voter',
+            'student_id' => $studentId,
+            'first_name' => (string) ($user->first_name ?? $voter->first_name ?? ''),
+            'last_name' => (string) ($user->last_name ?? $voter->last_name ?? ''),
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | LAST LOGIN
+        |--------------------------------------------------------------------------
+        */
+
+        try {
+
+            DB::table('users')
+                ->where('id', $user->id)
+                ->update([
+                    'last_login' => now(),
+                    'updated_at' => now(),
+                ]);
+
+        } catch (\Throwable $e) {
+            // Do not block voter login.
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | ALREADY VOTED
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            in_array(
+                strtolower(trim((string) ($voter->status ?? ''))),
+                ['voted', 'done'],
+                true
+            )
+        ) {
+
+            return redirect()
+                ->route('voter.results');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | DIRECT VOTING PAGE
+        |--------------------------------------------------------------------------
+        |
+        | NO Continue button.
+        | NO announcement page.
+        | NO intermediate page.
+        |
+        */
+
+        return redirect()
+            ->route('voter.voting');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOGOUT
+    |--------------------------------------------------------------------------
+    */
+
+    public function logout(Request $request)
+    {
+        $request->session()->flush();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('login');
+    }
+}
